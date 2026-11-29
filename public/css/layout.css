@@ -346,22 +346,24 @@ main {
 }
 
 @media (min-width: 1024px) {
-  .drawer { transform:none; }
+  /* Desktop: the sidebar is either fully open (240px) or fully hidden. The menu button
+     is shown only while the sidebar is hidden, so there is never a second set of lines. */
+  .drawer { transform:none;width:240px; }
   body:not(.sidebar-collapsed) .app-main { margin-left:240px;width:calc(100% - 240px); }
-  body.sidebar-collapsed .app-main { margin-left:72px;width:calc(100% - 72px); }
-  body.sidebar-collapsed .drawer { width:72px; }
-  body.sidebar-collapsed .drawer nav a,
-  body.sidebar-collapsed .drawer-row { justify-content:center;padding-inline:0; }
-  body.sidebar-collapsed .drawer nav a span:not(.notification-dot),
-  body.sidebar-collapsed .drawer-row span:not(.notification-dot),
-  body.sidebar-collapsed .sidebar-label { display:none; }
-  body.sidebar-collapsed .drawer nav a { gap:0; }
-  body.sidebar-collapsed .drawer nav a.drawer-account span:first-child { display:grid; }
-  body:not(.sidebar-collapsed) .drawer-heading { display:flex;align-items:center;justify-content:space-between;padding:4px 8px 12px; }
-  body.sidebar-collapsed .drawer-heading { display:none; }
+  body.sidebar-collapsed .app-main { margin-left:0;width:100%; }
+  body.sidebar-collapsed .drawer { transform:translateX(-105%);box-shadow:none;visibility:hidden; }
+  body:not(.sidebar-collapsed) .app-header #menu { display:none; }
+  body:not(.sidebar-collapsed) .app-header .topbar { grid-template-columns:auto minmax(180px,680px) auto; }
+  body:not(.sidebar-collapsed) .app-header .brand { grid-column:1; }
+  body:not(.sidebar-collapsed) .app-header .top-search { grid-column:2; }
+  body:not(.sidebar-collapsed) .app-header .nav-actions { grid-column:3; }
+  .drawer-heading { display:flex;align-items:center;justify-content:space-between;padding:4px 8px 12px; }
+  /* The profile circle already sits in the top bar, so the sidebar does not repeat it. */
+  .drawer nav .drawer-account { display:none; }
   .app-header { position:sticky;top:0;left:0;right:0;height:112px; }
   .app-main { padding:24px; }
-  .topic-chips { padding-left:256px; }
+  .topic-chips { padding-left:24px; }
+  body:not(.sidebar-collapsed) .topic-chips { padding-left:256px; }
 }
 @media (max-width: 1023px) {
   body:not(.sidebar-collapsed) .drawer { transform:translateX(0);box-shadow:var(--shadow-l); }
@@ -379,9 +381,6 @@ main {
 .drawer-account-avatar { box-sizing:border-box;width:36px;height:36px;display:grid;place-items:center;flex:none;border-radius:50%;background:var(--surface-2);overflow:hidden;font-size:13px;font-variant-numeric:normal;line-height:1; }
 .drawer-account-avatar .avatar-content { width:100%;height:100%;display:grid;place-items:center;line-height:1; }
 .drawer-account-avatar img { display:block;width:100%;height:100%;object-fit:cover;border-radius:50%; }
-body.sidebar-collapsed .drawer-account { justify-content:center;padding-inline:0; }
-body.sidebar-collapsed .drawer-account > span:last-child { display:none; }
-body.sidebar-collapsed .drawer-account span:first-child { display:grid; }
 @media (max-width: 1023px) {
   .drawer-account { display:flex; }
 }
@@ -422,3 +421,5 @@ body.sidebar-collapsed .drawer-account span:first-child { display:grid; }
   .grid-3 { gap:16px; }
   .footer-links a { min-height:44px; }
 }
+
+.free-note { margin-top:-8px;font-size:15px;color:var(--text-muted); }

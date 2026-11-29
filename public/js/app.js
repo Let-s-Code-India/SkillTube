@@ -16,6 +16,7 @@ import { signOut } from "./auth.js";
 import { topicSlugs, topicLabels } from "./topics.js";
 import { mountThemePicker, syncSystemTheme } from "./components/theme-picker.js";
 import { renderAvatar } from "./components/avatar.js";
+import { imageSource } from "./components/cards.js";
 import "./rules.js";
 
 const app = document.querySelector("#app");
@@ -288,6 +289,56 @@ async function renderSignedOutHome({ h, p, authError, button }) {
   }
 }
 
+// The profile menu is wired once; every render only refills its items (adding the click handler
+// on each render stacked several handlers that opened and closed the menu in the same click).
+const profileButton = document.querySelector("#profile-button");
+profileButton?.addEventListener("click", () => {
+  const menuNode = document.querySelector("#profile-menu");
+  if (!menuNode) return;
+  menuNode.hidden = !menuNode.hidden;
+  profileButton.setAttribute("aria-expanded", String(!menuNode.hidden));
+});
+document.addEventListener("click", (event) => {
+  const menuNode = document.querySelector("#profile-menu");
+  if (menuNode && !menuNode.hidden && !event.target.closest(".profile-wrap")) {
+    menuNode.hidden = true;
+    profileButton?.setAttribute("aria-expanded", "false");
+  }
+});
+// Choose the picture for the signed-in person: the uploaded logo first, then the GitHub picture.
+function profilePicture(account, session) {
+  const uploaded = account?.logo?.path ? imageSource({ path: account.logo.path }) : null;
+  if (uploaded) return uploaded;
+  const github = session?.user?.user_metadata?.avatar_url;
+  return typeof github === "string" && /^https:\/\/avatars\.githubusercontent\.com\//.test(github) ? github : null;
+}
+// Paint the profile circle in the top bar, the sidebar card and the profile menu label.
+function paintProfile(account, session) {
+  const displayName = account?.name || account?.username || "Your profile";
+  const url = profilePicture(account, session);
+  const avatar = document.querySelector("#profile-avatar");
+  if (avatar) renderAvatar(avatar, displayName, url, 44);
+  const drawerAvatar = document.querySelector("#drawer-avatar");
+  const drawerName = document.querySelector("#drawer-profile-name");
+  if (drawerName) drawerName.textContent = displayName;
+  if (drawerAvatar) renderAvatar(drawerAvatar, displayName, url);
+  document.querySelector("#profile-button")?.setAttribute("aria-label", `Profile menu for ${displayName}`);
+}
+// Other pages (Settings) tell the shell that the profile changed; reload it from the backend.
+window.addEventListener("skilltube:profile-updated", async () => {
+  try {
+    const account = await call("me_state");
+    state.profile = account;
+    paintProfile(account, state.session);
+  } catch {
+    /* The next full render repaints the profile. */
+  }
+});
+
+// The person whose page is on screen. Supabase repeats SIGNED_IN whenever the browser tab is
+// focused again; the page is rebuilt only when the person really changes (otherwise a half-filled
+// publish form would be thrown away).
+let renderedUserId = null;
 let rendering = false;
 let renderAgain = false;
 // Run one render at a time. Sign-in fires several events at once; extra requests are merged
@@ -397,16 +448,8 @@ async function renderOnce({ signedOut = false } = {}) {
     return;
   }
   state.profile = account;
-  const avatar = document.querySelector("#profile-avatar");
-  const avatarUrl = account?.avatar_url || account?.github_avatar_url;
-  const displayName = account?.name || account?.username || "Your profile";
-  if (avatar) renderAvatar(avatar, displayName, avatarUrl, 44);
-  const drawerAvatar = document.querySelector("#drawer-avatar");
-  const drawerName = document.querySelector("#drawer-profile-name");
-  if (drawerName) drawerName.textContent = displayName;
-  if (drawerAvatar) renderAvatar(drawerAvatar, displayName, avatarUrl);
-  const profileButton = document.querySelector("#profile-button");
-  profileButton?.setAttribute("aria-label", `Profile menu for ${displayName}`);
+  paintProfile(account, state.session);
+  renderedUserId = state.session?.user?.id || null;
   const profileMenu = document.querySelector("#profile-menu");
   if (profileMenu) {
     profileMenu.replaceChildren();
@@ -424,11 +467,6 @@ async function renderOnce({ signedOut = false } = {}) {
     signOutButton.addEventListener("click", () => signOut().catch(() => {}));
     profileMenu.append(signOutButton);
   }
-  profileButton?.addEventListener("click", () => {
-    if (!profileMenu) return;
-    profileMenu.hidden = !profileMenu.hidden;
-    profileButton.setAttribute("aria-expanded", String(!profileMenu.hidden));
-  });
   if (!account?.country) {
     renderCountryPicker(
       app,
@@ -464,6 +502,8 @@ onAuthChange(
     if (event === "SIGNED_OUT") {
       sessionStorage.removeItem("skilltube.github_token");
       state.session = null;
+      renderedUserId = null;
+      try { sessionStorage.removeItem("skilltube.publish.draft"); } catch {}
       setTimeout(
         /* Run the follow-up action after the delay. */
         () => render({ signedOut: true }),
@@ -478,6 +518,12 @@ onAuthChange(
           "skilltube.github_token",
           session.provider_token,
         );
+    }
+    if (event === "SIGNED_IN" && session?.user?.id && (session.user.id === renderedUserId || (rendering && session.user.id === state.session?.user?.id))) {
+      state.session = session;
+      if (session.provider_token)
+        sessionStorage.setItem("skilltube.github_token", session.provider_token);
+      return;
     }
     if (event === "SIGNED_IN")
       setTimeout(

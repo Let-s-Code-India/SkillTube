@@ -35,7 +35,7 @@ export async function refreshNotificationDots() {
       "red-dot",
       Number(alerts?.reports || 0) + Number(alerts?.badges || 0),
     );
-  } catch (error) {
-    showError("#auth-error", error.code, error.arg);
+  } catch {
+    /* Dots are a convenience; a failed count must never put an error box on the page. */
   }
 }

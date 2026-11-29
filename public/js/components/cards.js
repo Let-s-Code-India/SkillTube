@@ -7,7 +7,7 @@ import { config } from "../config.js";
 import { safeUrl } from "../safe-url.js";
 
 // Resolve the image source for source.
-function imageSource(image) {
+export function imageSource(image) {
   const path = image?.path;
   if (
     typeof path !== "string" ||

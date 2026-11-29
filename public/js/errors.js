@@ -99,6 +99,14 @@ const table = {
   SOURCE_UNAVAILABLE:
     "The source repository link could not be opened. Please try again.",
   NOT_YOURS: "This action belongs to another account.",
+  BAD_SVG:
+    "This SVG cannot be used: it contains scripts, event handlers or links to outside addresses. Export a plain SVG and try again.",
+  NO_FILE: "Choose an image file first.",
+  BAD_SKILL: "This listing could not be found.",
+  BAD_TARGET: "This action is not valid.",
+  BAD_TOPIC: "Choose only valid main topics.",
+  TAGS_BAD_TEXT:
+    "Tags may use lower-case letters, numbers, spaces and + # . - only, up to 15 characters.",
   SERVER_ERROR: "Something went wrong. Please try again.",
 };
 // Look up a friendly message for a backend error code.

@@ -227,7 +227,7 @@ function articleShell(document, body, headings, navigation) {
   <meta property="og:description" content="${summary}"><meta property="og:image" content="${baseUrl}/og-image.png">
   <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${baseUrl}/og-image.png">
   <meta name="theme-color" content="#17151d">
-  <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/theme-boot.js"></script><link rel="stylesheet" href="/css/app.css">
   <script src="/vendor/supabase.min.js"></script>
   <script type="module" src="/js/rules.js"></script>
   <script type="application/ld+json">${jsonLd}</script>
@@ -290,9 +290,7 @@ function buildIndex(documents) {
   <meta property="og:description" content="Practical guides to using SkillTube."><meta property="og:image" content="${baseUrl}/og-image.png">
   <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${baseUrl}/og-image.png">
   <meta name="theme-color" content="#17151d">
-  <link rel="stylesheet" href="/css/tokens.css"><link rel="stylesheet" href="/css/base.css">
-  <link rel="stylesheet" href="/css/layout.css"><link rel="stylesheet" href="/css/components.css"><link rel="stylesheet" href="/css/pages.css">
-</head>
+  <script src="/js/theme-boot.js"></script><link rel="stylesheet" href="/css/app.css"></head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header"><div class="container nav">

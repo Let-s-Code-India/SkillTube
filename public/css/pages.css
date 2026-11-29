@@ -39,8 +39,10 @@
 .welcome-public-section h2 { font-size:20px; }
 .settings-layout { display:grid;grid-template-columns:180px minmax(0,720px);gap:24px;align-items:start;min-width:0; }
 .settings-subnav { position:sticky;top:112px;display:grid;gap:4px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--surface); }
-.settings-subnav a { min-height:44px;display:flex;align-items:center;padding:8px 12px;border-radius:7px;text-decoration:none;color:var(--text); }
-.settings-subnav a:hover { background:var(--surface-2); }
+.settings-subnav a,
+.settings-subnav .settings-subnav-link { min-height:44px;display:flex;align-items:center;padding:8px 12px;border:0;border-radius:7px;background:transparent;font:inherit;text-align:left;cursor:pointer;text-decoration:none;color:var(--text); }
+.settings-subnav a:hover,
+.settings-subnav .settings-subnav-link:hover { background:var(--surface-2); }
 .settings-content { display:grid;gap:24px;min-width:0; }
 .settings-section,.settings-section > form { min-width:0; }
 .settings-section input:not([type="checkbox"]),.settings-section textarea,.settings-section select { box-sizing:border-box;width:100%;min-width:0;max-width:100%; }
@@ -266,7 +268,8 @@
   .dashboard-summary { align-items:flex-start;flex-direction:column;gap:8px;padding:16px; }
   .settings-layout { grid-template-columns:minmax(0,1fr);overflow-x:clip; }
   .settings-subnav { position:static;display:flex;min-width:0;overflow-x:auto; }
-  .settings-subnav a { flex:none; }
+  .settings-subnav a,
+.settings-subnav .settings-subnav-link { flex:none; }
   .settings-content,.settings-section { min-width:0;max-width:100%; }
   .search-toolbar { grid-template-columns:minmax(0,1fr) auto minmax(100px,120px); }
   .search-toolbar input,.search-toolbar select { min-width:0;width:100%; }
@@ -327,3 +330,6 @@
   .landing-stats .stat-item strong { font-size:18px; }
   .landing-stats .stat-item span { font-size:9px; }
 }
+
+.settings-avatar-preview { box-sizing:border-box;width:72px;height:72px;display:grid;place-items:center;margin:8px 0;border:1px solid var(--line);border-radius:50%;background:var(--surface-2);overflow:hidden;font-size:24px;font-weight:700;line-height:1; }
+.settings-avatar-preview img { display:block;width:100%;height:100%;object-fit:cover;border-radius:50%; }

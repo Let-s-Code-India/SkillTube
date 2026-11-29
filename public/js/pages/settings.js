@@ -8,6 +8,8 @@ import { signOut } from "../auth.js";
 import { showError } from "../errors.js";
 import { toast } from "../components/toasts.js";
 import { topicSlugs } from "../topics.js";
+import { renderAvatar } from "../components/avatar.js";
+import { imageSource } from "../components/cards.js";
 
 // Create an element with optional text and a CSS class.
 function node(tag, text, className = "") {
@@ -216,6 +218,15 @@ export async function render(app) {
     "Profile image: SVG, or PNG for Blue/Master Tick accounts.",
     "mut",
   );
+  const preview = node("span", undefined, "settings-avatar-preview");
+  const paintPreview = () =>
+    renderAvatar(
+      preview,
+      profile?.name || profile?.username,
+      profile?.logo?.path ? imageSource({ path: profile.logo.path }) : null,
+      72,
+    );
+  paintPreview();
   const imageInput = document.createElement("input");
   imageInput.type = "file";
   imageInput.accept = "image/svg+xml,image/png";
@@ -252,6 +263,12 @@ export async function render(app) {
       upload.disabled = true;
       try {
         await edgeForm("save-image", form);
+        // Read the saved picture back from the database so the page shows what is really stored.
+        profile = await call("me_state");
+        paintPreview();
+        window.dispatchEvent(new CustomEvent("skilltube:profile-updated"));
+        imageInput.value = "";
+        imageError.replaceChildren();
         toast("Profile image updated.");
       } catch (error) {
         showError(imageError, error.code, error.arg);
@@ -260,7 +277,7 @@ export async function render(app) {
       }
     },
   );
-  imageSection.append(help, imageInput, upload, imageError);
+  imageSection.append(help, preview, imageInput, upload, imageError);
 
   // Country setting and invitation shortcut.
   const countrySection = section("Private country");
@@ -379,8 +396,10 @@ export async function render(app) {
   ];
   for (const [label, sectionNode] of sections) {
     sectionNode.id = `settings-${label.toLowerCase().replaceAll(" ","-")}`;
-    const link = node("a", label);
-    link.href = `#settings-${sectionNode.id.slice(9)}`;
+    // A real hash link would change the route (#/settings) and rebuild the page, so scroll instead.
+    const link = node("button", label, "settings-subnav-link");
+    link.type = "button";
+    link.addEventListener("click", () => sectionNode.scrollIntoView({ behavior: "smooth", block: "start" }));
     nav.append(link);
   }
   const content = node("div", undefined, "settings-content");

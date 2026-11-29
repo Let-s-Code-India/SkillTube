@@ -21,6 +21,8 @@
     "check:contrast": "node tools/check-contrast.mjs",
     "check:seo": "node tools/check-seo.mjs",
     "check:budgets": "node tools/check-budgets.mjs",
+    "check:head": "node tools/normalize-head.mjs --check",
+    "check:flows": "npm run build && node tools/ui-flows.mjs",
     "check:ui": "npm run build && node tools/ui-smoke.mjs",
     "test": "node --test test/*.test.js"
   },

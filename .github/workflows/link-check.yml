@@ -28,5 +28,6 @@ jobs:
       - run: npm run check:contrast
       - run: npm run check:seo
       - run: npm run check:budgets
+      - run: npm run check:head
       - run: npm test
       - run: node tools/stamp-footer.mjs --check

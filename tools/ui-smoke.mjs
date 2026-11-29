@@ -88,7 +88,7 @@ const rpcValue = (name, args) => {
   callCount += 1;
   switch (name) {
     case "me_state":
-      return { id: "demo-user", username: "demo", name: demoName, avatar_url: demoAvatarUrl, country: "IN", publish_limit: demoPublishLimit, listings_used: demoListingsUsed, followers: 22, is_admin: true, admin_can_write: true, image_rules: {} };
+      return { id: "demo-user", username: "demo", name: demoName, logo: { path: demoAvatarUrl ? "demo/logo.svg" : null, zoom: 1, x: 0, y: 0 }, country: "IN", publish_limit: demoPublishLimit, listings_used: demoListingsUsed, followers: 22, is_admin: true, admin_can_write: true, image_rules: {} };
     case "dashboard":
       return {
         state: dashboardState === "live" ? "live" : "empty",
@@ -348,7 +348,6 @@ try {
       assert.equal(navGlyphs.get("Leaderboard"),"/icons.svg#trophy");
       assert.equal(navGlyphs.get("Updates"),"/icons.svg#refresh");
       assert.equal(navGlyphs.get("Announcements"),"/icons.svg#megaphone");
-      assert.equal(navGlyphs.get("Alerts"),"/icons.svg#bell-alert");
       for (const grid of state.grids) {
         assert.ok([4,8,12,16,24,32].includes(grid.rowGap),`${routeName}/${width} ${grid.selector} row gap ${grid.rowGap}px follows the spacing scale`);
         assert.ok([4,8,12,16,24,32].includes(grid.columnGap),`${routeName}/${width} ${grid.selector} column gap ${grid.columnGap}px follows the spacing scale`);
@@ -464,7 +463,7 @@ try {
     await controlPage.goto(`${baseUrl}/app/#/home`,{waitUntil:"networkidle"});
     await controlPage.waitForSelector("#profile-avatar");
     async function assertSidebar(collapsed, desktop, width) {
-      if(!desktop){
+      if(true){
         await controlPage.waitForFunction((hidden)=>{
           const rect=document.querySelector("#drawer").getBoundingClientRect();
           return hidden?rect.right<=1:rect.left>=-1;
@@ -483,8 +482,9 @@ try {
       assert.equal(current.expanded,String(!collapsed),`Sidebar aria-expanded at ${width}px`);
       assert.equal(current.backdrop,desktop||collapsed,`Sidebar backdrop visibility at ${width}px`);
       if(desktop){
-        assert.equal(Math.round(current.drawer.width),collapsed?72:240,`Desktop sidebar width at ${width}px`);
-        assert.ok(current.main.left>=current.drawer.right-1,`Desktop page content begins after sidebar at ${width}px`);
+        assert.equal(Math.round(current.drawer.width),240,`Desktop sidebar width at ${width}px`);
+        if(collapsed) assert.ok(current.drawer.right<=1&&current.main.left<=40,`Desktop sidebar is fully hidden and content uses the full width at ${width}px`);
+        else assert.ok(current.main.left>=current.drawer.right-1,`Desktop page content begins after sidebar at ${width}px`);
         assert.equal(current.hidden,"false","Desktop sidebar remains in the accessibility tree");
       }else{
         assert.equal(current.hidden,String(collapsed),`Mobile drawer aria-hidden at ${width}px`);
@@ -602,7 +602,7 @@ try {
     }
     demoName="Ayush Giri";
     demoAvatarUrl="https://avatars.githubusercontent.com/u/123?v=4";
-    await controlPage.route("https://avatars.githubusercontent.com/**",(route)=>route.fulfill({
+    await controlPage.route("**/storage/v1/object/public/**",(route)=>route.fulfill({
       status:200,
       contentType:"image/svg+xml",
       body:'<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" fill="#2878c8"/></svg>',

@@ -74,13 +74,40 @@ export async function render(app) {
     t2: [],
     t3: [],
   };
+  // A half-filled form survives a reload or an accidental route change (kept only in this tab).
+  const draftKey = "skilltube.publish.draft";
+  function saveDraft() {
+    try {
+      sessionStorage.setItem(draftKey, JSON.stringify({ step, type, topicChoices, levelTwo, levelThree, values }));
+    } catch {}
+  }
+  function clearDraft() {
+    try { sessionStorage.removeItem(draftKey); } catch {}
+  }
+  let startStep = 0;
+  try {
+    const draft = JSON.parse(sessionStorage.getItem(draftKey) || "null");
+    if (draft && typeof draft === "object" && Object.hasOwn(listingTypes, draft.type)) {
+      type = draft.type;
+      topicChoices = Array.isArray(draft.topicChoices) ? draft.topicChoices : [];
+      levelTwo = Array.isArray(draft.levelTwo) ? draft.levelTwo : [];
+      levelThree = Array.isArray(draft.levelThree) ? draft.levelThree : [];
+      for (const key of ["repo", "name", "short", "long"]) if (typeof draft.values?.[key] === "string") values[key] = draft.values[key];
+      for (const key of ["t1", "t2", "t3"]) if (Array.isArray(draft.values?.[key])) values[key] = draft.values[key];
+      startStep = Number.isInteger(draft.step) && draft.step >= 0 && draft.step <= 4 ? draft.step : 0;
+    }
+  } catch {}
   const host = document.createElement("section");
   host.className = "publish-wizard";
+  host.addEventListener("input", () => setTimeout(saveDraft, 0));
+  host.addEventListener("change", () => setTimeout(saveDraft, 0));
+  host.addEventListener("click", () => setTimeout(saveDraft, 0));
   app.append(host);
 
   // Render the active step and its matching form.
   function setStep(next) {
     step = next;
+    saveDraft();
     host.replaceChildren();
     const indicator = document.createElement("p");
     indicator.className = "publish-stepper";
@@ -152,6 +179,11 @@ export async function render(app) {
     long.input.value = values.long;
     long.input.maxLength = 1500;
     host.append(repo.wrap, name.wrap, short.wrap, long.wrap);
+    // Keep what is typed so a re-render or reload never loses it.
+    repo.input.addEventListener("input", () => { values.repo = repo.input.value; });
+    name.input.addEventListener("input", () => { values.name = name.input.value; });
+    short.input.addEventListener("input", () => { values.short = short.input.value; });
+    long.input.addEventListener("input", () => { values.long = long.input.value; });
     const next = document.createElement("button");
     next.type = "button";
     next.className = "btn";
@@ -292,6 +324,7 @@ export async function render(app) {
         tags: { t1: values.t1, t2: values.t2, t3: values.t3 },
         github_token: token,
       });
+      clearDraft();
       toast("Listing published.");
       location.hash = `#/skill/${result.skill_id}`;
     } catch (error) {
@@ -299,5 +332,5 @@ export async function render(app) {
     }
   }
 
-  setStep(0);
+  setStep(startStep);
 }

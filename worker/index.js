@@ -294,7 +294,7 @@ ${canon ? `<meta property="og:url" content="${esc(canon)}">` : ""}<meta property
 <script nonce="__CSP_NONCE__" src="/js/theme-boot.js"></script>
 <link rel="preload" href="/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/dm-mono-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/tokens.css"><link rel="stylesheet" href="/css/themes.css"><link rel="stylesheet" href="/css/base.css"><link rel="stylesheet" href="/css/layout.css"><link rel="stylesheet" href="/css/components.css"><link rel="stylesheet" href="/css/pages.css"><link rel="stylesheet" href="/css/charts.css"><link rel="stylesheet" href="/css/motion.css"><link rel="stylesheet" href="/css/worker.css">
+<link rel="stylesheet" href="/css/app.css"><link rel="stylesheet" href="/css/worker.css">
 ${o.ld ? `<script nonce="__CSP_NONCE__" type="application/ld+json">${JSON.stringify(o.ld).replace(/</g, "\\u003c")}</script>` : ""}
 </head><body>
 <header><a class="brand" href="/">SkillTube</a><nav><a href="/developers/">Developers</a><a href="/docs/">Docs</a><a href="/">Sign in</a></nav></header>

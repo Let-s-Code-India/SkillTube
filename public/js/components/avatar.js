@@ -13,6 +13,11 @@ export function renderAvatar(container, name, imageUrl, size = 36) {
     image.width = size;
     image.height = size;
     image.decoding = "async";
+    // A picture that fails to load falls back to the initials instead of a broken icon.
+    image.addEventListener("error", () => {
+      container.replaceChildren();
+      container.textContent = getInitials(name);
+    }, { once: true });
     container.append(image);
   } else {
     container.textContent = getInitials(name);
