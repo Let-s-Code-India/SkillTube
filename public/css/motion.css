@@ -4,7 +4,6 @@
 .card, .btn, .chip { transition:box-shadow var(--duration) var(--ease), border-color var(--duration-fast) var(--ease), background var(--duration-fast) var(--ease); }
 .card:hover { box-shadow:var(--shadow-l); }
 .chip { position:relative; }
-.chip[aria-current="page"]::after { content:""; position:absolute; left:10px; right:10px; bottom:-1px; height:2px; background:var(--chip-active-text); animation:route-in var(--duration) var(--ease); }
 .listing-grid.reveal .listing-card { opacity:0; }
 .listing-grid.reveal.is-visible .listing-card { opacity:1; transition:opacity var(--duration) var(--ease); }
 .skeleton { background:linear-gradient(90deg,var(--surface-2),var(--surface),var(--surface-2)); background-size:200% 100%; animation:skeleton-shift 1.4s linear infinite; }

@@ -80,7 +80,7 @@ function renderSkillCard(host, skill) {
   status.className = "listing-management-status";
   status.textContent = skill.deleted_at
     ? `Deleted · ${undoRemaining(skill.deleted_at) ? `undo available for ${formatRemaining(undoRemaining(skill.deleted_at))}` : "undo period ended"}`
-    : `${skill.status} · edit lock: ${skill.edit_days_left || 0} days · ${Number(skill.downloads || 0).toLocaleString()} source opens`;
+    : `${skill.status ? `${skill.status} · ` : ""}edit lock: ${skill.edit_days_left || 0} days · ${Number(skill.downloads || 0).toLocaleString()} source opens`;
   const actions = document.createElement("div");
   actions.className = "admin-actions listing-management-actions";
   const content = card.querySelector(".listing-card-content");

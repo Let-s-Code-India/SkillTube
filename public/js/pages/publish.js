@@ -109,12 +109,10 @@ export async function render(app) {
     step = next;
     saveDraft();
     host.replaceChildren();
-    const indicator = document.createElement("p");
-    indicator.className = "publish-stepper";
-    indicator.textContent = ["1 Details","2 Tags","3 Image","4 Review"][Math.min(step,3)] + ` · Step ${step + 1} of 5`;
     const heading = document.createElement("h2");
-    heading.textContent = `Step ${step + 1} of 5`;
-    host.append(indicator, heading);
+    const stepName = ["Choose the listing type","Repository and description","Main topics","Level-2 tags","Level-3 tags"][step];
+    heading.textContent = `Step ${step + 1} of 5${stepName ? `: ${stepName}` : ""}`;
+    host.append(heading);
     if (step === 0) renderType();
     if (step === 1) renderRepoAndText();
     if (step === 2) renderTopics();

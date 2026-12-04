@@ -3,6 +3,8 @@
 # Security: Use read-only repository permissions; application secrets are not required.
 name: lint
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
   lint:
     runs-on: ubuntu-latest

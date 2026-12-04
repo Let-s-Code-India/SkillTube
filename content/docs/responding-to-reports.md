@@ -32,7 +32,7 @@ The team decides whether to remove the listing, block the account, or dismiss th
 | Appeal acknowledgement | Within 72 hours |
 | Appeal resolution target | Within 30 days |
 
-If you do not answer in time, a serious listing report removes the listing, an ordinary listing report expires, and a channel report deletes the account.
+If you do not answer in time, a serious listing report removes the listing. An ordinary listing report or a channel report expires and goes to the team for a decision.
 
 ## Make a useful response
 

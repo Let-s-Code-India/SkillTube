@@ -536,7 +536,7 @@ async function developers(request, env, ctx, url) {
     const name = q.slice(1).trim();
     if (USER_RE.test(name)) {
       const r = await rpc(env, "public_search", { p_q: "@" + name, p_page: 0 });
-      if (r && r.developer && r.developer.username) {
+      if (r && r.developer && USER_RE.test(String(r.developer.username || ""))) {
         return new Response(null, {
           status: 302,
           headers: {

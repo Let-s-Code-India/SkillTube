@@ -25,7 +25,8 @@ await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const base = `http://127.0.0.1:${server.address().port}`;
 
 // ---- database stand-in (kept per test run, like a real database would keep it) ----
-const db = { logoPath: null, publishCalls: 0 };
+const db = { logoPath: null, publishCalls: 0, picked: [] };
+const listing = { id: "s1", name: "Helpful AI Resource", short_desc: "A useful open source assistant resource.", views: 128, stars: 24, comments: 3, created_at: "2026-11-20T12:00:00Z", updated_at: "2026-11-27T12:00:00Z", developer: { username: "demo", name: "Demo Developer", tick: null, logo: null }, image: null };
 const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="#6a2dff"/></svg>';
 const me = () => ({
   id: "u1", username: "ayushgiriai21-cmd", name: "Ayush Giri", bio: "", self_tags: [],
@@ -34,7 +35,7 @@ const me = () => ({
   publish_limit: 5, invite_code: "abc", invite_prompt_done: true, tick: null,
   image_rules: { logo_max_bytes: 3072, logo_png: false }, is_admin: true, admin_can_write: true,
 });
-const rpc = (name) => {
+const rpc = (name, args = {}) => {
   switch (name) {
     case "me_state": return me();
     case "public_settings": return { blue_tick_followers: 1000, master_tick_blue_followers: 100, master_tick_countries: 10 };
@@ -43,6 +44,10 @@ const rpc = (name) => {
     case "unread_updates_count": return 0;
     case "tag_picker": return [{ slug: "ai-agents", label: "AI & agents" }];
     case "dashboard": return { state: "empty", me: { state: "no_skill" }, top: [] };
+    case "my_interests": return db.picked;
+    case "set_interests": db.picked = args.p_topics || []; return null;
+    case "clear_interests": db.picked = []; return null;
+    case "public_search": return { kind: "skills", items: [listing] };
     default: return [];
   }
 };
@@ -58,7 +63,9 @@ async function setup(page, { theme = "light" } = {}) {
   await page.route("https://avatars.githubusercontent.com/**", (r) => r.fulfill({ status: 200, contentType: "image/svg+xml", body: svg }));
   await page.route("**/rest/v1/rpc/**", (r) => {
     const name = decodeURIComponent(new URL(r.request().url()).pathname.split("/").at(-1));
-    return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(rpc(name)) });
+    let args = {};
+    try { args = JSON.parse(r.request().postData() || "{}"); } catch {}
+    return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(rpc(name, args)) });
   });
   await page.addInitScript((t) => {
     if (!localStorage.getItem("sb-tdxzcpigazlzzbyoccwo-auth-token")) {
@@ -127,7 +134,7 @@ try {
     ok("publish wizard keeps its step and text (tab switch and reload)");
     await page.close();
   }
-  // 3. Menu button / sidebar
+  // 3. Desktop icon rail (no menu button) and phone menu
   for (const [w, desktop] of [[1440, true], [390, false]]) {
     const page = await browser.newPage({ viewport: { width: w, height: 900 } });
     await setup(page);
@@ -135,27 +142,108 @@ try {
     const vis = (sel) => page.locator(sel).isVisible();
     const drawerShown = async () => { await page.waitForTimeout(450); return page.evaluate(() => { const r = document.querySelector("#drawer").getBoundingClientRect(); return r.right > 8 && getComputedStyle(document.querySelector("#drawer")).visibility !== "hidden"; }); };
     if (desktop) {
-      assert.ok(await drawerShown(), "desktop sidebar open at start");
-      assert.ok(!(await vis("#menu")), "no menu lines while the sidebar is open");
-      assert.ok(!(await vis(".drawer-account")), "profile circle is not repeated in the sidebar");
-      await page.locator("#close-menu").click();
-      assert.ok(!(await drawerShown()), "sidebar hidden after ×");
-      assert.ok(await vis("#menu"), "menu lines appear when the sidebar is hidden");
+      assert.ok(await drawerShown(), "desktop icon rail is always there");
+      assert.ok(!(await vis("#menu")), "no menu lines on desktop");
+      assert.ok(!(await vis("#close-menu")), "no close button on the rail");
+      assert.ok(!(await vis(".drawer-account")), "profile circle is not repeated in the rail");
+      const railWidth = await page.evaluate(() => Math.round(document.querySelector("#drawer").getBoundingClientRect().width));
+      assert.equal(railWidth, 72, "rail is 72px wide");
+      const shownLabels = await page.evaluate(() => [...document.querySelectorAll(".drawer .nav-label")].filter((n) => n.getBoundingClientRect().width > 2).length);
+      assert.equal(shownLabels, 0, "only icons are visible on the rail");
+      // clicking an icon shows its name for about a second
+      await page.locator('.drawer nav a[href="#/home"]').click();
+      await page.waitForFunction(() => document.querySelector("#rail-tip").classList.contains("show"));
+      assert.equal(await page.locator("#rail-tip").textContent(), "Home");
+      await page.waitForFunction(() => !document.querySelector("#rail-tip").classList.contains("show"), null, { timeout: 3000 });
       const ml = await page.evaluate(() => document.querySelector("#main").getBoundingClientRect().left);
-      assert.ok(ml < 40, "content uses the full width when the sidebar is hidden");
-      await page.locator("#menu").click();
-      assert.ok(await drawerShown(), "sidebar comes back after clicking the menu");
-      assert.ok(!(await vis("#menu")));
+      assert.ok(ml >= 72, "content starts after the rail");
     } else {
       assert.ok(await vis("#menu") && !(await drawerShown()));
       await page.locator("#menu").click(); assert.ok(await drawerShown());
       assert.ok(await vis(".drawer-account"), "profile card is shown inside the mobile menu");
+      assert.ok(await page.locator('.drawer .nav-label:text-is("Announcements")').isVisible(), "names are written out in the phone menu");
       await page.locator("#close-menu").click(); assert.ok(!(await drawerShown()));
       await page.locator("#menu").click(); assert.ok(await drawerShown(), "mobile drawer reopens");
+      await page.locator('.drawer nav a[href="#/badges"]').click();
+      assert.ok(!(await drawerShown()), "tapping a menu link closes the phone menu");
+      assert.equal(await page.evaluate(() => location.hash), "#/badges");
     }
     // the dead "Alerts" row is gone and Updates carries the red alert dot
     assert.equal(await page.locator('.drawer :text-is("Alerts")').count(), 0);
-    ok(`sidebar/menu at ${w}px`);
+    ok(`rail/menu at ${w}px`);
+    await page.close();
+  }
+  // 3b. Top bar: every control sits on one centre line with space between them
+  for (const w of [390, 768, 1024, 1376, 1920]) {
+    const page = await browser.newPage({ viewport: { width: w, height: 900 } });
+    await setup(page);
+    await page.goto(`${base}/app/#/home`, { waitUntil: "networkidle" });
+    await page.waitForFunction(() => document.querySelector("#drawer-profile-name")?.textContent === "Ayush Giri");
+    const items = await page.evaluate(() => ["#menu", ".brand", "#search-toggle", "#top-search", ".publish-button", "#theme-button", "#profile-button"].map((sel) => {
+      const n = document.querySelector(sel); const r = n.getBoundingClientRect();
+      return { sel, visible: getComputedStyle(n).display !== "none" && r.width > 0, l: r.left, r: r.right, cy: (r.top + r.bottom) / 2 };
+    }).filter((i) => i.visible));
+    for (const i of items) assert.ok(Math.abs(i.cy - 32) <= 1, `${w}px: ${i.sel} is centred in the top bar (cy=${i.cy})`);
+    const row = [...items].sort((a, b) => a.l - b.l);
+    for (let i = 1; i < row.length; i++) assert.ok(row[i].l - row[i - 1].r >= 4, `${w}px: ${row[i - 1].sel} and ${row[i].sel} do not touch`);
+    const search = row.findIndex((i) => i.sel === "#top-search");
+    if (search > 0) assert.ok(row[search].l - row[search - 1].r >= 12 && row[search + 1].l - row[search].r >= 12, `${w}px: search bar has room on both sides`);
+    const gaps = await page.evaluate(() => { const c = [...document.querySelectorAll("#topic-chips .chip")].map((n) => n.getBoundingClientRect()); return [...new Set(c.slice(1).map((r, i) => Math.round(r.left - c[i].right)))]; });
+    assert.deepEqual(gaps, [8], `${w}px: topic chips are 8px apart`);
+    assert.equal(await page.locator("#topic-chips a.active").textContent(), "All", "home highlights All");
+    await page.close();
+  }
+  ok("top bar: one centre line, gaps around the search bar, 8px between topic chips");
+  // 3c. Search: one search box only (the top bar), it mirrors the query, chips highlight
+  {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    const errors = await setup(page);
+    await page.goto(`${base}/app/#/search?q=mcp`, { waitUntil: "networkidle" });
+    await page.waitForSelector(".search-head");
+    assert.equal(await page.locator("#app input").count(), 0, "no second search box in the page");
+    assert.equal(await page.inputValue("#top-search-input"), "mcp");
+    await page.fill("#top-search-input", "agents");
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => document.querySelector(".search-head h2")?.textContent.includes("agents"));
+    await page.locator("#topic-chips a", { hasText: "Security" }).click();
+    await page.waitForFunction(() => document.querySelector("#top-search-input").value === "security" && document.querySelector("#topic-chips a.active")?.textContent === "Security");
+    // an empty address shows the newest listings without typing anything
+    await page.locator('.drawer nav a[href="#/search"]').first().click();
+    await page.waitForFunction(() => document.querySelector(".search-head h2")?.textContent === "Newest listings");
+    assert.equal(await page.inputValue("#top-search-input"), "");
+    assert.ok(await page.locator("#app .listing-card").count() >= 1, "listings show without pressing a search button");
+    assert.deepEqual(errors, []);
+    ok("search page: single search box, query mirrored in the top bar, topic chip highlighted, newest listings by default");
+    await page.close();
+  }
+  // 3d. Interests: the choice is saved, ticked, and still ticked after a reload
+  {
+    db.picked = [];
+    const page = await browser.newPage({ viewport: { width: 1280, height: 1000 } });
+    const errors = await setup(page);
+    await page.goto(`${base}/app/#/settings`, { waitUntil: "networkidle" });
+    await page.waitForSelector(".interest-set");
+    const save = page.getByRole("button", { name: "Save interests" });
+    assert.ok(await save.isDisabled(), "nothing chosen yet");
+    for (const name of ["AI & agents", "Security", "Design"]) await page.locator(".interest-chip", { hasText: name }).click();
+    assert.match(await page.locator(".interest-status").textContent(), /Not saved yet/);
+    await save.click();
+    await page.waitForFunction(() => document.querySelector(".interest-set").dataset.state === "saved");
+    assert.deepEqual([...db.picked].sort(), ["ai-agents", "design", "security"]);
+    assert.ok(await save.isDisabled(), "Save is disabled once everything is saved");
+    assert.equal(await page.locator(".interest-chip.is-selected .interest-tick").count(), 3, "three ticks");
+    assert.match(await page.locator(".interest-status").textContent(), /Saved/);
+    await page.reload({ waitUntil: "networkidle" });
+    await page.waitForSelector(".interest-set");
+    assert.equal(await page.locator(".interest-chip.is-selected").count(), 3, "ticks are still there after a reload");
+    assert.equal(await page.locator(".interest-set").getAttribute("data-state"), "saved");
+    // the server copy is missing (function not installed yet): the browser copy keeps the ticks
+    await page.route("**/rest/v1/rpc/my_interests", (r) => r.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ message: "Could not find the function" }) }));
+    await page.reload({ waitUntil: "networkidle" });
+    await page.waitForSelector(".interest-set");
+    assert.equal(await page.locator(".interest-chip.is-selected").count(), 3, "ticks survive even without the server function");
+    assert.deepEqual(errors, []);
+    ok("interests: saved ticks stay after reload, Save disabled when nothing changed, works before the SQL update too");
     await page.close();
   }
   // 4. Static pages follow the chosen theme

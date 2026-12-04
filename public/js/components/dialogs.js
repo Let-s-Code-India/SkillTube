@@ -18,6 +18,7 @@ export function ageGate(app, onAccept) {
   const h = document.createElement("h1");
   h.textContent = "Before you continue";
   const label = document.createElement("label");
+  label.className = "age-gate-check";
   const check = document.createElement("input");
   check.type = "checkbox";
   check.id = "age-confirm";

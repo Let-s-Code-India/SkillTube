@@ -7,6 +7,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   min-height: 44px;
   border-radius: 7px;
   border: 1px solid var(--text);
@@ -21,6 +22,11 @@
 .btn.secondary {
   background: transparent;
   color: var(--text);
+}
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 .btn.danger {
   border-color: var(--red);
@@ -164,6 +170,86 @@
   line-height:1.4;
 }
 .listing-management-actions { min-height:96px;align-content:flex-start; }
+/* Forms that open inside a listing card: edit, change image, announce a version. */
+.edit-panel,
+.version-panel,
+.image-panel {
+  display: grid;
+  gap: 12px;
+  padding: 16px 24px 24px;
+  border-top: 1px solid var(--line);
+}
+.edit-panel label,
+.version-panel label {
+  display: grid;
+  gap: 6px;
+}
+.edit-panel input,
+.edit-panel textarea,
+.version-panel textarea {
+  width: 100%;
+  min-width: 0;
+}
+.edit-panel input[type="number"] {
+  max-width: 140px;
+}
+.edit-panel textarea,
+.version-panel textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+.edit-panel .btn,
+.version-panel .btn,
+.image-panel .btn {
+  justify-self: start;
+}
+.image-panel p {
+  margin: 0;
+}
+.image-panel input[type="file"] {
+  max-width: 100%;
+}
+.listing-grid:has(.edit-panel, .version-panel, .image-panel) {
+  align-items: start;
+}
+.listing-grid:has(.edit-panel, .version-panel, .image-panel) .listing-card {
+  height: auto;
+}
+/* Reports about the developer's own listings, with the response forms. */
+.notice-list {
+  display: grid;
+  gap: 16px;
+}
+.notice-list .card {
+  display: grid;
+  gap: 12px;
+}
+.notice-list .card h3,
+.notice-list .card p {
+  margin: 0;
+}
+.notice-list form {
+  display: grid;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.notice-list label {
+  display: grid;
+  gap: 6px;
+}
+.notice-list textarea {
+  width: 100%;
+  min-height: 96px;
+  resize: vertical;
+}
+.notice-list select {
+  width: 100%;
+  max-width: 360px;
+}
+.notice-list .btn {
+  justify-self: start;
+}
 .country-gate {
   position: fixed;
   z-index: 100;
@@ -217,6 +303,13 @@
   min-height:44px;
   display:inline-flex;
   align-items:center;
+}
+.chip:hover { border-color: var(--text); }
+.chip.active,
+.chip[aria-current="page"] {
+  border-color: var(--chip-active-bg);
+  background: var(--chip-active-bg);
+  color: var(--chip-active-text);
 }
 .toast {
   position: fixed;
@@ -314,8 +407,36 @@
 .notification-dot.red {
   background: #e61c24;
 }
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+.updates-list {
+  display: grid;
+  gap: 16px;
+}
 .update-card {
-  margin-bottom: 12px;
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  margin: 0;
+}
+.update-card > p {
+  margin: 0;
+}
+.update-card .notification-dot {
+  margin: 0;
+}
+.update-card .listing-card {
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+}
+.update-card time {
+  color: var(--muted);
+  font-size: 14px;
 }
 dialog.report-dialog {
   width: min(520px, calc(100% - 24px));
@@ -351,7 +472,7 @@ dialog.report-dialog textarea {
 }
 .badge-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   gap: 24px;
 }
 .badge-card {
@@ -363,6 +484,7 @@ dialog.report-dialog textarea {
   height:100%;
   padding:16px;
 }
+.badge-new { display:inline-block;margin-inline-start:8px;padding:1px 8px;border-radius:999px;background:var(--brand);color:var(--on-brand);font:700 11px/1.5 var(--font-sans);letter-spacing:.04em;text-transform:uppercase;vertical-align:middle; }
 .badge-card h3 {
   min-height:2.4em;
   margin: 0 0 6px;
@@ -470,6 +592,16 @@ dialog.report-dialog textarea {
   border: 1px solid var(--line);
   border-radius: 4px;
   background: var(--surface);
+}
+.admin-section input[type="checkbox"],
+.admin-section input[type="radio"] {
+  width: auto;
+  margin: 0 8px 0 0;
+  padding: 0;
+  vertical-align: middle;
+}
+.admin-section form {
+  max-width: 720px;
 }
 .setting-row textarea {
   min-height: 100px;

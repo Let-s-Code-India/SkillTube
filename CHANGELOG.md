@@ -5,6 +5,30 @@ All notable changes to SkillTube are documented here.
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.2] - 2026-12-03
+
+### Changed
+
+- Desktop: an icon-only navigation rail replaces the menu button; a section's name shows for about a second when its icon is selected. The header, the single search bar and the topic chips are aligned with even gaps; phones keep the slide-in drawer and a collapsible search row.
+- One search bar (the top bar) on every page; the search page shows the result count and a sort control.
+- Interests: the three chosen topics show a blue tick once saved and stay saved after a reload (this needs `12_security_hardening.sql` on the database; until then the browser remembers them).
+- Publish: every step has its own heading, for example "Step 2 of 5: Repository and description".
+
+### Fixed
+
+- Spacing, alignment and touch sizes on Updates, Achievements, Announcements, Admin (tab bar and statistics), Settings, My listings forms, report notices, the age confirmation and every text field, at phone, tablet and desktop widths.
+- Public pages (FAQ, docs, legal, Why SkillTube, contact, status, changelog): header navigation collapses at tablet width (720px) instead of crowding, and cards keep their inner space.
+- Error message for an administrator name that matches more than one account.
+- The offline page keeps its styling: the service worker now caches the combined stylesheet (it still listed the old split files).
+
+### Security
+
+- New accounts are created only through GitHub sign-in; the username and picture follow GitHub itself and cannot be edited through account settings.
+- Adding an administrator needs one exact username match, and the project can have only one owner.
+- An unanswered report on a channel no longer deletes the account by itself; the team decides (documentation updated).
+- Source opens count once per person per listing per day, never for the owner.
+- The `lint` workflow runs with read-only repository permission; the Worker redirects only to well-formed usernames.
+
 ## [1.0.1] - 2026-11-28
 
 ### Fixed

@@ -71,6 +71,9 @@ export async function render(app) {
       "click",
       /* Handle the click event. */
       async () => {
+        // Show which section is open (the tab bar highlights the current one).
+        for (const tab of nav.querySelectorAll("button")) tab.removeAttribute("aria-current");
+        button.setAttribute("aria-current", "true");
         content.replaceChildren();
         const panel = section(label);
         content.append(panel);

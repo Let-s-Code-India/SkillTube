@@ -273,7 +273,7 @@ try {
         const main = document.querySelector(".app-main").getBoundingClientRect();
         const drawer = document.querySelector("#drawer").getBoundingClientRect();
         const breadcrumb = document.querySelector(".breadcrumb").getBoundingClientRect();
-        const collapsed = document.body.classList.contains("sidebar-collapsed");
+        const navOpen = document.body.classList.contains("nav-open");
         const use = document.querySelector("#theme-button use");
         return {
           scrollWidth: document.documentElement.scrollWidth,
@@ -287,8 +287,15 @@ try {
           sidebarRight: drawer.right,
           sidebarTop: drawer.top,
           breadcrumbTop: breadcrumb.top,
-          sidebarCollapsed: collapsed,
+          navOpen,
+          menuDisplay: getComputedStyle(document.querySelector("#menu")).display,
           menuExpanded: document.querySelector("#menu").getAttribute("aria-expanded"),
+          headerItems: ["#menu",".brand","#search-toggle","#top-search",".publish-button","#theme-button","#profile-button"].map((selector) => {
+            const node=document.querySelector(selector);const rect=node.getBoundingClientRect();
+            return {selector,visible:getComputedStyle(node).display!=="none"&&rect.width>0,left:rect.left,right:rect.right,centerY:(rect.top+rect.bottom)/2};
+          }).filter((item)=>item.visible),
+          chipGaps: [...new Set([...document.querySelectorAll("#topic-chips .chip")].slice(1).map((chip,index,all)=>Math.round(chip.getBoundingClientRect().left-document.querySelectorAll("#topic-chips .chip")[index].getBoundingClientRect().right)))],
+          searchInputsInPage: document.querySelectorAll("#app input[type=search]").length,
           drawerHidden: document.querySelector("#drawer").getAttribute("aria-hidden") === "true",
           backdropHidden: document.querySelector("#drawer-backdrop").hidden,
           theme: localStorage.getItem("skilltube.theme"),
@@ -342,7 +349,16 @@ try {
       else assert.equal(state.rootTheme,theme,`${theme} is applied before the route renders`);
       assert.ok(state.scrollWidth <= state.width, `${routeName} at ${width}px has horizontal overflow (${state.scrollWidth}px): ${state.overflowing.join(", ")}; ${state.widths.join("; ")}`);
       assert.ok(state.breadcrumbTop >= state.headerBottom - 1, `${routeName} overlaps the header at ${width}px`);
-      assert.equal(state.menuExpanded,String(!state.sidebarCollapsed),`${routeName}/${width} menu aria-expanded matches body state`);
+      assert.equal(state.menuExpanded,String(state.navOpen),`${routeName}/${width} menu aria-expanded matches body state`);
+      for (const item of state.headerItems) assert.ok(Math.abs(item.centerY-32)<=1,`${routeName}/${width} ${item.selector} is vertically centred in the 64px top bar (centre ${item.centerY})`);
+      const headerOrder=[...state.headerItems].sort((a,b)=>a.left-b.left);
+      for (let index=1;index<headerOrder.length;index++) {
+        const gap=headerOrder[index].left-headerOrder[index-1].right;
+        assert.ok(gap>=4,`${routeName}/${width} header items ${headerOrder[index-1].selector} and ${headerOrder[index].selector} touch (gap ${gap.toFixed(1)}px)`);
+        if (headerOrder[index].selector===".publish-button"&&headerOrder[index-1].selector==="#top-search") assert.ok(gap>=12,`${routeName}/${width} search bar is glued to the Publish button (gap ${gap.toFixed(1)}px)`);
+      }
+      assert.deepEqual(state.chipGaps,[8],`${routeName}/${width} topic chips keep an 8px gap`);
+      assert.equal(state.searchInputsInPage,0,`${routeName}/${width} has no second search box inside the page`);
       const navGlyphs=new Map(state.navIcons);
       assert.equal(navGlyphs.get("Trending tags"),"/icons.svg#fire");
       assert.equal(navGlyphs.get("Leaderboard"),"/icons.svg#trophy");
@@ -358,12 +374,14 @@ try {
         }
       }
       if (width >= 1024) {
-        assert.ok(!state.sidebarCollapsed, "Desktop sidebar starts expanded unless a saved choice says otherwise");
-        assert.equal(Math.round(state.sidebarTop), 64, "Desktop sidebar starts below the 64px toolbar");
-        assert.equal(Math.round(state.sidebarRight - state.sidebarLeft), 240, "Desktop sidebar width is 240px");
-        assert.ok(state.mainLeft >= state.sidebarRight - 1, "Main content must start at the sidebar edge");
+        assert.ok(!state.navOpen, "Desktop never uses the phone menu");
+        assert.equal(state.menuDisplay, "none", "Desktop has no menu button; the icon rail replaces it");
+        assert.equal(Math.round(state.sidebarTop), 64, "Desktop icon rail starts below the 64px toolbar");
+        assert.equal(Math.round(state.sidebarRight - state.sidebarLeft), 72, "Desktop icon rail is 72px wide");
+        assert.ok(state.mainLeft >= state.sidebarRight - 1, "Main content must start at the rail edge");
       } else {
-        assert.ok(state.sidebarCollapsed, "Mobile/tablet drawer starts closed");
+        assert.notEqual(state.menuDisplay, "none", "Phone and tablet keep the menu button");
+        assert.ok(!state.navOpen, "Mobile/tablet drawer starts closed");
         assert.ok(state.backdropHidden && state.drawerHidden,"Closed mobile drawer hides its backdrop and accessibility subtree");
         assert.ok(state.breadcrumbTop >= state.headerBottom - 1, "Mobile content starts after the header and topic row");
       }
@@ -462,70 +480,84 @@ try {
     controlPage.on("pageerror",(error)=>controlErrors.push(error.message));
     await controlPage.goto(`${baseUrl}/app/#/home`,{waitUntil:"networkidle"});
     await controlPage.waitForSelector("#profile-avatar");
-    async function assertSidebar(collapsed, desktop, width) {
-      if(true){
-        await controlPage.waitForFunction((hidden)=>{
+    async function assertNav(open, desktop, width) {
+      if(!desktop){
+        await controlPage.waitForFunction((isOpen)=>{
           const rect=document.querySelector("#drawer").getBoundingClientRect();
-          return hidden?rect.right<=1:rect.left>=-1;
-        },collapsed);
+          return isOpen?rect.left>=-1:rect.right<=1;
+        },open);
       }
       const current=await controlPage.evaluate(()=>({
-        collapsed:document.body.classList.contains("sidebar-collapsed"),
+        open:document.body.classList.contains("nav-open"),
         expanded:document.querySelector("#menu").getAttribute("aria-expanded"),
+        menuDisplay:getComputedStyle(document.querySelector("#menu")).display,
         hidden:document.querySelector("#drawer").getAttribute("aria-hidden"),
+        inert:document.querySelector("#drawer").inert,
         backdrop:document.querySelector("#drawer-backdrop").hidden,
         drawer:document.querySelector("#drawer").getBoundingClientRect().toJSON(),
         main:document.querySelector(".app-main").getBoundingClientRect().toJSON(),
         saved:localStorage.getItem("skilltube.sidebarCollapsed"),
       }));
-      assert.equal(current.collapsed,collapsed,`Sidebar body class at ${width}px`);
-      assert.equal(current.expanded,String(!collapsed),`Sidebar aria-expanded at ${width}px`);
-      assert.equal(current.backdrop,desktop||collapsed,`Sidebar backdrop visibility at ${width}px`);
+      assert.equal(current.open,open,`Menu body class at ${width}px`);
+      assert.equal(current.expanded,String(open),`Menu aria-expanded at ${width}px`);
+      assert.equal(current.backdrop,!open,`Menu backdrop visibility at ${width}px`);
+      assert.equal(current.saved,null,"The old saved sidebar choice is not used any more");
       if(desktop){
-        assert.equal(Math.round(current.drawer.width),240,`Desktop sidebar width at ${width}px`);
-        if(collapsed) assert.ok(current.drawer.right<=1&&current.main.left<=40,`Desktop sidebar is fully hidden and content uses the full width at ${width}px`);
-        else assert.ok(current.main.left>=current.drawer.right-1,`Desktop page content begins after sidebar at ${width}px`);
-        assert.equal(current.hidden,"false","Desktop sidebar remains in the accessibility tree");
+        assert.equal(current.menuDisplay,"none",`No menu button on desktop at ${width}px`);
+        assert.equal(Math.round(current.drawer.width),72,`Desktop icon rail width at ${width}px`);
+        assert.ok(current.main.left>=current.drawer.right-1,`Desktop page content begins after the rail at ${width}px`);
+        assert.equal(current.hidden,"false","Desktop rail remains in the accessibility tree");
+        assert.equal(current.inert,false,"Desktop rail is usable");
       }else{
-        assert.equal(current.hidden,String(collapsed),`Mobile drawer aria-hidden at ${width}px`);
-        assert.equal(current.drawer.right<=1,collapsed,`Mobile drawer visibility at ${width}px`);
+        assert.notEqual(current.menuDisplay,"none",`Menu button is visible at ${width}px`);
+        assert.equal(current.hidden,String(!open),`Phone menu aria-hidden at ${width}px`);
+        assert.equal(current.inert,!open,`Closed phone menu is inert at ${width}px`);
+        assert.equal(current.drawer.right<=1,!open,`Phone menu visibility at ${width}px`);
       }
-      if(current.saved!==null) assert.equal(current.saved,collapsed?"1":"0","Sidebar choice persists in localStorage");
     }
-    await assertSidebar(false,true,1440);
-    await controlPage.locator("#close-menu").click();
-    await assertSidebar(true,true,1440);
-    await controlPage.locator("#menu").click();
-    await assertSidebar(false,true,1440);
-    await controlPage.keyboard.press("Escape");
-    await assertSidebar(true,true,1440);
-    await controlPage.locator("#menu").click();
+    await assertNav(false,true,1440);
+    // desktop rail: only icons are visible; clicking one shows its name for about a second
+    const railLabelsShown=await controlPage.evaluate(()=>[...document.querySelectorAll(".drawer .nav-label")].filter((node)=>{const rect=node.getBoundingClientRect();return rect.width>2||rect.height>2;}).length);
+    assert.equal(railLabelsShown,0,"The desktop rail shows icons only");
+    await controlPage.locator('.drawer nav a[href="#/badges"]').click();
+    await controlPage.waitForFunction(()=>document.querySelector("#rail-tip").classList.contains("show"));
+    const railTip=await controlPage.evaluate(()=>{
+      const tip=document.querySelector("#rail-tip").getBoundingClientRect();
+      const link=document.querySelector('.drawer nav a[href="#/badges"]').getBoundingClientRect();
+      return {text:document.querySelector("#rail-tip").textContent,gap:tip.left-link.right,dy:Math.abs((tip.top+tip.bottom)/2-(link.top+link.bottom)/2)};
+    });
+    assert.equal(railTip.text,"Badges","Clicking a rail icon shows its name");
+    assert.ok(railTip.gap>=8&&railTip.gap<=16&&railTip.dy<=2,"The name sits beside its icon");
+    await controlPage.waitForFunction(()=>!document.querySelector("#rail-tip").classList.contains("show"),null,{timeout:3000});
+    diagnostics.push("desktop icon rail: icons only, click shows the name beside the icon and hides it again after about a second");
     await controlPage.setViewportSize({width:390,height:850});
     await controlPage.waitForTimeout(100);
-    await assertSidebar(false,false,390);
+    await assertNav(false,false,390);
+    await controlPage.locator("#menu").click();
+    await assertNav(true,false,390);
     assert.equal(await controlPage.locator("#drawer-profile-name").textContent(),"Demo Developer","Profile remains reachable through the mobile drawer");
     await controlPage.locator("#close-menu").click();
-    await assertSidebar(true,false,390);
+    await assertNav(false,false,390);
     await controlPage.locator("#menu").click();
-    await assertSidebar(false,false,390);
+    await assertNav(true,false,390);
     await controlPage.keyboard.press("Escape");
-    await assertSidebar(true,false,390);
+    await assertNav(false,false,390);
     await controlPage.locator("#menu").click();
     await controlPage.locator("#drawer-backdrop").click({position:{x:350,y:80}});
-    await assertSidebar(true,false,390);
+    await assertNav(false,false,390);
     await controlPage.locator("#menu").click();
+    await controlPage.locator('.drawer nav a[href="#/badges"]').click();
+    await controlPage.waitForFunction(()=>location.hash==="#/badges");
+    await assertNav(false,false,390);
     await controlPage.setViewportSize({width:1024,height:850});
     await controlPage.waitForTimeout(100);
-    await assertSidebar(false,true,1024);
-    await controlPage.locator("#close-menu").click();
-    await assertSidebar(true,true,1024);
+    await assertNav(false,true,1024);
     await controlPage.setViewportSize({width:390,height:850});
     await controlPage.waitForTimeout(100);
-    await assertSidebar(true,false,390);
-    await controlPage.locator("#menu").click();
+    await assertNav(false,false,390);
     await controlPage.evaluate(()=>{location.hash="#/search?q=web-frontend"});
     await controlPage.waitForFunction(()=>document.querySelector("#breadcrumb-slot h1")?.textContent==="Search");
-    await assertSidebar(false,false,390);
+    await assertNav(false,false,390);
     await controlPage.locator("#search-toggle").click();
     const searchGeometry=await controlPage.locator("#top-search").evaluate((node)=>{
       const rect=node.getBoundingClientRect();
@@ -552,11 +584,13 @@ try {
       return issues;
     });
     assert.deepEqual(mobileCircleIssues,[],"Mobile circular controls keep children centred and contained");
-    diagnostics.push("sidebar 1440/390/1024: close, menu reopen, Escape, backdrop and resize state passed; mobile search full-width; touch targets >=44px");
+    diagnostics.push("navigation 1440/390/1024: desktop rail, phone menu open/close, Escape, backdrop, link tap and resize state passed; mobile search full-width; touch targets >=44px");
 
     await controlPage.locator("#search-toggle").click();
     await controlPage.locator("#menu").click();
-    await assertSidebar(true,false,390);
+    await assertNav(true,false,390);
+    await controlPage.locator("#close-menu").click();
+    await assertNav(false,false,390);
     await controlPage.locator("#theme-button").click();
     for(const theme of themes){
       await controlPage.locator(`.theme-option[data-theme="${theme}"]`).click();
@@ -673,7 +707,7 @@ try {
     await configurePage(chipPage,"light");
     await chipPage.goto(`${baseUrl}/app/#/home`, { waitUntil: "networkidle" });
     await chipPage.locator("#topic-chips a").filter({ hasText: "Web & frontend" }).click();
-    await chipPage.waitForSelector("#app .search-toolbar");
+    await chipPage.waitForSelector("#app .search-head");
     await chipPage.waitForFunction(() => document.querySelector("#app h2")?.textContent.includes("web-frontend"));
     assert.equal(lastSearchQuery, "web-frontend", "Topic click sends its selected slug as the search query");
     diagnostics.push("topic click: Web & frontend -> public_search(p_q=web-frontend), results heading updated");

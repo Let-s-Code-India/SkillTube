@@ -7,7 +7,7 @@ import { call, edge, edgeForm } from "../api.js";
 import { signOut } from "../auth.js";
 import { showError } from "../errors.js";
 import { toast } from "../components/toasts.js";
-import { topicSlugs } from "../topics.js";
+import { topicSlugs, topicLabels } from "../topics.js";
 import { renderAvatar } from "../components/avatar.js";
 import { imageSource } from "../components/cards.js";
 
@@ -26,14 +26,50 @@ function section(title) {
   return element;
 }
 
-// Render the settings route into its container.
-export async function render(app) {
-  let profile;
+// The three saved interests are also kept in this browser, so the ticks still show if the
+// server copy cannot be read (for example before the my_interests database function is installed).
+const interestsKey = (userId) => `skilltube.interests.${userId || "me"}`;
+function rememberInterests(userId, topics) {
+  try { localStorage.setItem(interestsKey(userId), JSON.stringify(topics)); } catch {}
+}
+function recallInterests(userId) {
   try {
-    profile = await call("me_state");
-  } catch (error) {
-    showError(app, error.code, error.arg);
+    const stored = JSON.parse(localStorage.getItem(interestsKey(userId)) || "[]");
+    return Array.isArray(stored) ? stored.filter((topic) => topicSlugs.includes(topic)).slice(0, 3) : [];
+  } catch {
+    return [];
+  }
+}
+// Build a small tick icon from the shared icon sprite.
+function tickIcon(className) {
+  const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  icon.setAttribute("class", className);
+  icon.setAttribute("aria-hidden", "true");
+  const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+  use.setAttribute("href", "/icons.svg#check");
+  icon.append(use);
+  return icon;
+}
+
+// Render the settings route into its container.
+export async function render(app, context = {}) {
+  const userId = context?.state?.session?.user?.id || "";
+  // The profile and the saved interests load together; a missing interests function never blocks the page.
+  const [profileResult, interestsResult] = await Promise.allSettled([
+    call("me_state"),
+    call("my_interests"),
+  ]);
+  if (profileResult.status === "rejected") {
+    showError(app, profileResult.reason?.code, profileResult.reason?.arg);
     return;
+  }
+  let profile = profileResult.value;
+  let savedInterests;
+  if (interestsResult.status === "fulfilled" && Array.isArray(interestsResult.value)) {
+    savedInterests = interestsResult.value.filter((topic) => topicSlugs.includes(topic)).slice(0, 3);
+    rememberInterests(userId, savedInterests);
+  } else {
+    savedInterests = recallInterests(userId);
   }
 
   // Profile details and self-selected tags.
@@ -96,44 +132,77 @@ export async function render(app) {
   );
   profileSection.append(profileForm);
 
-  // Private recommendation interests.
+  // Private recommendation interests: exactly three topics, with a tick on every chosen one.
   const interestsSection = section("Interests");
   interestsSection.append(
     node(
       "p",
-      "Choose three topics to personalize recommendations. Your saved choices are private.",
+      "Pick exactly three topics. They shape “Recommended for you” on your Home page. Only you can see them.",
     ),
   );
   const interests = document.createElement("fieldset");
-  const legend = node("legend", "Choose exactly three");
-  interests.append(legend);
-  const selected = new Set();
-  for (const topic of topicSlugs) {
-    const label = node("label", undefined, "chip");
-    const checkbox = document.createElement("input");
-    checkbox.type = "checkbox";
-    checkbox.value = topic;
-    checkbox.addEventListener(
-      "change",
-      /* Handle the change event. */
-      () => {
-        if (checkbox.checked && selected.size >= 3) {
-          checkbox.checked = false;
-          showError(interestError, "PICK_THREE_TOPICS");
-          return;
-        }
-        if (checkbox.checked) selected.add(topic);
-        else selected.delete(topic);
-      },
-    );
-    label.append(checkbox, document.createTextNode(topic));
-    interests.append(label);
-  }
+  interests.className = "interest-set";
+  interests.append(node("legend", "Choose exactly three"));
+  const interestGrid = node("div", undefined, "interest-grid");
+  const selected = new Set(savedInterests);
+  let saved = [...savedInterests];
+  let busy = false;
+  const chips = new Map();
+  const interestStatus = node("p", undefined, "interest-status");
+  interestStatus.setAttribute("role", "status");
   const interestError = node("div");
   const saveInterests = node("button", "Save interests", "btn");
   saveInterests.type = "button";
   const clearInterests = node("button", "Clear interests", "btn secondary");
   clearInterests.type = "button";
+  const sameAsSaved = () =>
+    selected.size === saved.length && saved.every((topic) => selected.has(topic));
+  // Repaint the chips, the status line and both buttons from what is chosen and what is saved.
+  const paintInterests = () => {
+    const clean = selected.size === 3 && sameAsSaved();
+    interests.dataset.state = clean ? "saved" : "draft";
+    for (const [topic, chip] of chips) {
+      const on = selected.has(topic);
+      chip.box.checked = on;
+      chip.label.classList.toggle("is-selected", on);
+    }
+    interestStatus.className = clean ? "interest-status is-saved" : "interest-status";
+    interestStatus.replaceChildren();
+    if (clean) {
+      interestStatus.append(tickIcon("interest-status-tick"), document.createTextNode("Saved. Your three topics are stored."));
+    } else if (selected.size === 3) {
+      interestStatus.textContent = "Not saved yet. Press Save interests.";
+    } else {
+      interestStatus.textContent = `${selected.size} of 3 chosen.`;
+    }
+    saveInterests.disabled = busy || selected.size !== 3 || clean;
+    clearInterests.disabled = busy || (selected.size === 0 && saved.length === 0);
+  };
+  for (const topic of topicSlugs) {
+    const label = node("label", undefined, "interest-chip");
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.value = topic;
+    box.addEventListener(
+      "change",
+      /* Handle the change event. */
+      () => {
+        interestError.replaceChildren();
+        if (box.checked && selected.size >= 3) {
+          box.checked = false;
+          showError(interestError, "PICK_THREE_TOPICS");
+          return;
+        }
+        if (box.checked) selected.add(topic);
+        else selected.delete(topic);
+        paintInterests();
+      },
+    );
+    label.append(box, tickIcon("interest-tick"), node("span", topicLabels[topic] || topic));
+    chips.set(topic, { label, box });
+    interestGrid.append(label);
+  }
+  interests.append(interestGrid);
   saveInterests.addEventListener(
     "click",
     /* Handle the click event. */
@@ -142,14 +211,19 @@ export async function render(app) {
         showError(interestError, "PICK_THREE_TOPICS");
         return;
       }
-      saveInterests.disabled = true;
+      busy = true;
+      paintInterests();
       try {
         await call("set_interests", { p_topics: [...selected] });
+        saved = [...selected];
+        rememberInterests(userId, saved);
+        interestError.replaceChildren();
         toast("Interests saved.");
       } catch (error) {
         showError(interestError, error.code, error.arg);
       } finally {
-        saveInterests.disabled = false;
+        busy = false;
+        paintInterests();
       }
     },
   );
@@ -157,34 +231,31 @@ export async function render(app) {
     "click",
     /* Handle the click event. */
     async () => {
-      clearInterests.disabled = true;
+      busy = true;
+      paintInterests();
       try {
         await call("clear_interests");
         selected.clear();
-        interests.querySelectorAll("input[type=checkbox]").forEach(
-          /* Process each checkbox in the collection. */
-          (checkbox) => {
-            checkbox.checked = false;
-          },
-        );
+        saved = [];
+        rememberInterests(userId, saved);
+        interestError.replaceChildren();
         toast("Interests cleared.");
       } catch (error) {
         showError(interestError, error.code, error.arg);
       } finally {
-        clearInterests.disabled = false;
+        busy = false;
+        paintInterests();
       }
     },
   );
-  interestsSection.append(
-    interests,
-    interestError,
-    saveInterests,
-    clearInterests,
-  );
+  const interestActions = node("div", undefined, "settings-actions");
+  interestActions.append(saveInterests, clearInterests);
+  interestsSection.append(interests, interestStatus, interestError, interestActions);
+  paintInterests();
 
   // Public visibility and profile image controls.
   const privacySection = section("Privacy");
-  const hideLabel = node("label", "Hide my channel from public pages");
+  const hideLabel = node("label", "Hide my channel from public pages", "check-row");
   const hide = document.createElement("input");
   hide.type = "checkbox";
   hide.checked = profile?.hide_public === true;

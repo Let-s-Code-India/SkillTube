@@ -22,58 +22,82 @@ import "./rules.js";
 const app = document.querySelector("#app");
 const drawer = document.querySelector("#drawer");
 const menu = document.querySelector("#menu");
+const closeMenu = document.querySelector("#close-menu");
 const backdrop = document.querySelector("#drawer-backdrop");
-const isDesktop = () => matchMedia("(min-width: 1024px)").matches;
-const sidebarStorageKey = "skilltube.sidebarCollapsed";
-let hasStoredSidebarChoice = false;
-try {
-  const stored = localStorage.getItem(sidebarStorageKey);
-  if (stored === "1" || stored === "0") {
-    hasStoredSidebarChoice = true;
-    document.body.classList.toggle("sidebar-collapsed", stored === "1");
-  }
-} catch {}
-if (!hasStoredSidebarChoice && !isDesktop()) {
-  document.body.classList.add("sidebar-collapsed");
+const railTip = document.querySelector("#rail-tip");
+const desktopQuery = matchMedia("(min-width: 1024px)");
+const isDesktop = () => desktopQuery.matches;
+// Earlier versions remembered an open or closed sidebar; the desktop icon rail is always visible now.
+try { localStorage.removeItem("skilltube.sidebarCollapsed"); } catch {}
+
+// Open or close the full menu. Only phones and small tablets use it; desktop keeps the icon rail.
+function setMenuOpen(open, { returnFocus = false } = {}) {
+  const wanted = open && !isDesktop();
+  document.body.classList.toggle("nav-open", wanted);
+  document.body.classList.toggle("drawer-lock", wanted);
+  if (backdrop) backdrop.hidden = !wanted;
+  menu.setAttribute("aria-expanded", String(wanted));
+  menu.setAttribute("aria-label", wanted ? "Close menu" : "Open menu");
+  // A closed phone menu must not be reachable with the keyboard or a screen reader.
+  const tucked = !isDesktop() && !wanted;
+  drawer.setAttribute("aria-hidden", String(tucked));
+  drawer.inert = tucked;
+  hideRailTip();
+  if (wanted) closeMenu?.focus();
+  else if (returnFocus) menu.focus();
 }
-function applySidebarState({ persist = false, focusClose = false } = {}) {
-  const collapsed = document.body.classList.contains("sidebar-collapsed");
-  const desktop = isDesktop();
-  document.body.classList.toggle("drawer-lock", !desktop && !collapsed);
-  if (backdrop) backdrop.hidden = desktop || collapsed;
-  menu.setAttribute("aria-expanded", String(!collapsed));
-  menu.setAttribute("aria-label", collapsed ? "Open sidebar" : "Collapse sidebar");
-  drawer.setAttribute("aria-hidden", String(!desktop && collapsed));
-  drawer.inert = !desktop && collapsed;
-  if (persist) {
-    try { localStorage.setItem(sidebarStorageKey, collapsed ? "1" : "0"); } catch {}
-  }
-  if (focusClose && !collapsed) document.querySelector("#close-menu")?.focus();
+
+// The rail shows a link's name beside its icon for about a second after a click or tap,
+// and for as long as the mouse pointer or keyboard focus stays on it.
+let tipTimer = 0;
+function hideRailTip() {
+  clearTimeout(tipTimer);
+  railTip?.classList.remove("show");
 }
-function setSidebarCollapsed(collapsed, options = {}) {
-  const wasCollapsed = document.body.classList.contains("sidebar-collapsed");
-  document.body.classList.toggle("sidebar-collapsed", collapsed);
-  applySidebarState(options);
-  if (collapsed && !wasCollapsed) menu.focus();
+function showRailTip(link, holdMs = 0) {
+  if (!railTip || !isDesktop()) return;
+  const name = link.querySelector(".nav-label")?.textContent?.trim();
+  if (!name) return;
+  clearTimeout(tipTimer);
+  const box = link.getBoundingClientRect();
+  railTip.textContent = name;
+  railTip.style.left = `${Math.round(box.right + 12)}px`;
+  railTip.style.top = `${Math.round(box.top + box.height / 2)}px`;
+  railTip.classList.add("show");
+  if (holdMs) tipTimer = setTimeout(hideRailTip, holdMs);
 }
-applySidebarState();
-menu.addEventListener("click", () => {
-  setSidebarCollapsed(!document.body.classList.contains("sidebar-collapsed"), {
-    persist: true,
-    focusClose: document.body.classList.contains("sidebar-collapsed"),
-  });
+const railLink = (node) => (node instanceof Element ? node.closest("nav a") : null);
+drawer.addEventListener("click", (event) => {
+  const link = railLink(event.target);
+  if (!link) return;
+  if (isDesktop()) showRailTip(link, 1000);
+  // Close after the browser has followed the link.
+  else setTimeout(() => setMenuOpen(false), 0);
 });
-document.querySelector("#close-menu")?.addEventListener("click", () => setSidebarCollapsed(true, { persist: true }));
-backdrop?.addEventListener("click", () => setSidebarCollapsed(true, { persist: true }));
+drawer.addEventListener("pointerover", (event) => {
+  const link = railLink(event.target);
+  if (link && event.pointerType === "mouse") showRailTip(link);
+});
+drawer.addEventListener("pointerout", (event) => {
+  if (event.pointerType === "mouse" && !railLink(event.relatedTarget)) hideRailTip();
+});
+drawer.addEventListener("focusin", (event) => {
+  const link = railLink(event.target);
+  if (link?.matches(":focus-visible")) showRailTip(link);
+});
+drawer.addEventListener("focusout", hideRailTip);
+drawer.addEventListener("scroll", hideRailTip, { passive: true });
+
+menu.addEventListener("click", () => setMenuOpen(!document.body.classList.contains("nav-open")));
+closeMenu?.addEventListener("click", () => setMenuOpen(false, { returnFocus: true }));
+backdrop?.addEventListener("click", () => setMenuOpen(false, { returnFocus: true }));
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && !document.body.classList.contains("sidebar-collapsed")) {
-    setSidebarCollapsed(true, { persist: true });
-  } else if (
-    event.key === "Tab" &&
-    !isDesktop() &&
-    !document.body.classList.contains("sidebar-collapsed")
-  ) {
-    const focusable = [...drawer.querySelectorAll("a,button")].filter((node) => !node.hidden);
+  const open = document.body.classList.contains("nav-open");
+  if (event.key === "Escape") {
+    hideRailTip();
+    if (open) setMenuOpen(false, { returnFocus: true });
+  } else if (event.key === "Tab" && open) {
+    const focusable = [...drawer.querySelectorAll("a,button")].filter((node) => !node.hidden && node.offsetParent !== null);
     if (!focusable.length) return;
     const first = focusable[0];
     const last = focusable.at(-1);
@@ -86,31 +110,58 @@ document.addEventListener("keydown", (event) => {
     }
   }
 });
-matchMedia("(min-width: 1024px)").addEventListener("change", (event) => {
-  applySidebarState();
-});
+desktopQuery.addEventListener("change", () => setMenuOpen(false));
+setMenuOpen(false);
 
 const topicChips = document.querySelector("#topic-chips");
+// Build the topic row once; later calls only move the highlight so the row keeps its scroll position.
 function renderTopicChips() {
   if (!topicChips) return;
-  const route = hashRoute();
-  const hash = location.hash;
-  const active = new URLSearchParams(hash.includes("?") ? hash.split("?")[1] : "").get("topic")
-    || new URLSearchParams(hash.includes("?") ? hash.split("?")[1] : "").get("q");
+  const params = new URLSearchParams(location.hash.split("?")[1] || "");
+  const active = params.get("topic") || params.get("q") || "";
+  const [page] = routeParts(hashRoute());
   const entries = [["All", ""], ...topicSlugs.map((topic) => [topicLabels[topic] || topic, topic])];
-  topicChips.replaceChildren();
-  for (const [label, topic] of entries) {
-    const link = document.createElement("a");
-    link.className = "chip";
-    link.href = topic ? `#/search?q=${encodeURIComponent(topic)}&topic=${encodeURIComponent(topic)}` : "#/search";
-    link.textContent = label;
-    if ((topic ? active === topic : (route === "home" || route === "search") && !active)) {
-      link.classList.add("active");
+  if (topicChips.children.length !== entries.length) {
+    topicChips.replaceChildren(
+      ...entries.map(([label, topic]) => {
+        const link = document.createElement("a");
+        link.className = "chip";
+        link.href = topic ? `#/search?q=${encodeURIComponent(topic)}&topic=${encodeURIComponent(topic)}` : "#/search";
+        link.dataset.topic = topic;
+        link.textContent = label;
+        return link;
+      }),
+    );
+  }
+  let current = null;
+  for (const link of topicChips.children) {
+    const topic = link.dataset.topic;
+    const on = topic ? active === topic : (page === "home" || page === "search") && !active;
+    link.classList.toggle("active", on);
+    if (on) {
       link.setAttribute("aria-current", "page");
+      current = link;
+    } else link.removeAttribute("aria-current");
+  }
+  // Bring the highlighted topic into view when it is off-screen (for example after a deep link).
+  if (current) {
+    const row = topicChips.getBoundingClientRect();
+    const box = current.getBoundingClientRect();
+    if (box.left < row.left + 24 || box.right > row.right - 24) {
+      topicChips.scrollLeft += box.left - row.left - (row.width - box.width) / 2;
     }
-    topicChips.append(link);
   }
 }
+// A mouse wheel scrolls the topic row sideways (it has no visible scrollbar).
+topicChips?.addEventListener(
+  "wheel",
+  (event) => {
+    if (Math.abs(event.deltaY) <= Math.abs(event.deltaX) || topicChips.scrollWidth <= topicChips.clientWidth) return;
+    topicChips.scrollLeft += event.deltaY;
+    event.preventDefault();
+  },
+  { passive: false },
+);
 
 const themeButton = document.querySelector("#theme-button");
 const themeMenu = document.createElement("div");
@@ -134,18 +185,31 @@ if (matchMedia("(prefers-color-scheme: dark)").addEventListener) {
 }
 
 const topSearch = document.querySelector("#top-search");
+const topSearchInput = document.querySelector("#top-search-input");
 const searchToggle = document.querySelector("#search-toggle");
+// Open or close the phone search row under the top bar.
+function setSearchOpen(open) {
+  document.querySelector(".app-header")?.classList.toggle("search-open", open);
+  searchToggle?.setAttribute("aria-expanded", String(open));
+  searchToggle?.setAttribute("aria-label", open ? "Close search" : "Open search");
+}
 searchToggle?.addEventListener("click", () => {
-  const expanded = document.querySelector(".app-header")?.classList.toggle("search-open");
-  searchToggle.setAttribute("aria-expanded", String(Boolean(expanded)));
-  searchToggle.setAttribute("aria-label", expanded ? "Close search" : "Open search");
-  if (expanded) document.querySelector("#top-search-input")?.focus();
+  const open = !document.querySelector(".app-header")?.classList.contains("search-open");
+  setSearchOpen(open);
+  if (open) topSearchInput?.focus();
 });
+// The top bar is the only search box: it shows the current query on the results page and is empty elsewhere.
+function syncSearchBox() {
+  if (!topSearchInput || document.activeElement === topSearchInput) return;
+  const onResults = routeParts(hashRoute())[0] === "search";
+  topSearchInput.value = onResults ? new URLSearchParams(location.hash.split("?")[1] || "").get("q") || "" : "";
+}
 topSearch?.addEventListener("submit", (event) => {
   event.preventDefault();
-  const input = document.querySelector("#top-search-input");
-  const query = input?.value.trim();
+  const query = topSearchInput?.value.trim();
   location.hash = query ? `#/search?q=${encodeURIComponent(query)}` : "#/search";
+  topSearchInput?.blur();
+  setSearchOpen(false);
 });
 
 const pageModules = {
@@ -196,8 +260,10 @@ function renderBreadcrumb(route, currentTitle = null) {
   current.setAttribute("aria-current","page");
   nav.append(skillLink, document.createTextNode(" / "), current);
   slot.append(nav);
-  document.querySelectorAll(".drawer a").forEach((link) => {
-    const activeRoute = link.getAttribute("href") === `#/${page}`;
+  let marked = false;
+  document.querySelectorAll(".drawer nav a").forEach((link) => {
+    const activeRoute = !marked && link.getAttribute("href") === `#/${page}`;
+    if (activeRoute) marked = true;
     link.classList.toggle("active", activeRoute);
     if (activeRoute) link.setAttribute("aria-current","page");
     else link.removeAttribute("aria-current");
@@ -493,6 +559,8 @@ window.addEventListener(
     const route = hashRoute();
     renderBreadcrumb(route);
     renderTopicChips();
+    syncSearchBox();
+    if (!isDesktop()) setMenuOpen(false);
     render();
   },
 );
@@ -535,4 +603,5 @@ onAuthChange(
 );
 renderBreadcrumb(hashRoute());
 renderTopicChips();
+syncSearchBox();
 render();

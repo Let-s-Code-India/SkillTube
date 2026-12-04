@@ -28,6 +28,18 @@ select {
 button {
   cursor: pointer;
 }
+/* Every text field, text area and drop-down gets the same border, fill and inner space. The selector has no
+   weight of its own (:where), so any component rule that styles a field differently still wins. */
+:where(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="image"]),
+    textarea,
+    select
+  ) {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
 img {
   max-width: 100%;
   height: auto;

@@ -20,10 +20,10 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header app-header">
     <nav class="topbar" aria-label="Primary">
-      <button class="icon-button" id="menu" type="button" aria-expanded="false" aria-controls="drawer" aria-label="Toggle sidebar"><svg aria-hidden="true"><use href="/icons.svg#menu"/></svg></button>
+      <button class="icon-button" id="menu" type="button" aria-expanded="false" aria-controls="drawer" aria-label="Open menu"><svg aria-hidden="true"><use href="/icons.svg#menu"/></svg></button>
       <a class="brand" href="#/home" aria-label="SkillTube home"><img src="/logo.svg" alt="" width="36" height="36"><span>SkillTube</span></a>
       <button class="icon-button search-toggle" id="search-toggle" type="button" aria-label="Open search" aria-expanded="false"><svg aria-hidden="true"><use href="/icons.svg#search"/></svg></button>
-      <form class="top-search" id="top-search" role="search"><label class="visually-hidden" for="top-search-input">Search SkillTube</label><input id="top-search-input" name="q" placeholder="Search SkillTube" autocomplete="off"><button type="submit" aria-label="Search"><svg aria-hidden="true"><use href="/icons.svg#search"/></svg><span class="visually-hidden">Search</span></button></form>
+      <form class="top-search" id="top-search" role="search"><label class="visually-hidden" for="top-search-input">Search SkillTube</label><input id="top-search-input" name="q" placeholder="Search AI resources or @username" autocomplete="off"><button type="submit" aria-label="Search"><svg aria-hidden="true"><use href="/icons.svg#search"/></svg><span class="visually-hidden">Search</span></button></form>
       <div class="nav-actions">
         <a class="btn publish-button" href="#/publish"><svg aria-hidden="true"><use href="/icons.svg#publish"/></svg><span>Publish</span></a>
         <button class="icon-button" id="theme-button" type="button" aria-label="Theme: System" aria-haspopup="menu" aria-expanded="false"><svg aria-hidden="true"><use href="/icons.svg#theme-system"/></svg></button>
@@ -37,27 +37,28 @@
     <nav>
       <a class="drawer-account" href="#/dashboard"><span class="drawer-account-avatar" id="drawer-avatar">S</span><span id="drawer-profile-name">Your profile</span></a>
       <p class="sidebar-label">Explore</p>
-      <a href="#/home"><svg aria-hidden="true"><use href="/icons.svg#home"/></svg><span>Home</span></a>
-      <a href="#/search"><svg aria-hidden="true"><use href="/icons.svg#search"/></svg><span>Search</span></a>
-      <a href="#/search"><svg aria-hidden="true"><use href="/icons.svg#fire"/></svg><span>Trending tags</span></a>
-      <a href="/leaderboard/"><svg aria-hidden="true"><use href="/icons.svg#trophy"/></svg><span>Leaderboard</span></a>
-      <a href="/developers/"><svg aria-hidden="true"><use href="/icons.svg#users"/></svg><span>Developers</span></a>
+      <a href="#/home"><svg aria-hidden="true"><use href="/icons.svg#home"/></svg><span class="nav-label">Home</span></a>
+      <a href="#/search"><svg aria-hidden="true"><use href="/icons.svg#search"/></svg><span class="nav-label">Search</span></a>
+      <a class="rail-skip" href="#/search"><svg aria-hidden="true"><use href="/icons.svg#fire"/></svg><span class="nav-label">Trending tags</span></a>
+      <a href="/leaderboard/"><svg aria-hidden="true"><use href="/icons.svg#trophy"/></svg><span class="nav-label">Leaderboard</span></a>
+      <a href="/developers/"><svg aria-hidden="true"><use href="/icons.svg#users"/></svg><span class="nav-label">Developers</span></a>
       <p class="sidebar-label">You</p>
-      <a href="#/my-skills"><svg aria-hidden="true"><use href="/icons.svg#list"/></svg><span>My listings</span></a>
-      <a href="#/dashboard"><svg aria-hidden="true"><use href="/icons.svg#dashboard"/></svg><span>Dashboard</span></a>
-      <a href="#/updates"><svg aria-hidden="true"><use href="/icons.svg#refresh"/></svg><span>Updates</span><span id="blue-dot" class="notification-dot blue" hidden aria-label="Unread updates"></span><span id="red-dot" class="notification-dot red" hidden aria-label="New alerts"></span></a>
-      <a href="#/announcements"><svg aria-hidden="true"><use href="/icons.svg#megaphone"/></svg><span>Announcements</span><span id="announcement-dot" class="notification-dot blue" hidden aria-label="Unread announcements"></span></a>
-      <a href="#/badges"><svg aria-hidden="true"><use href="/icons.svg#badge"/></svg><span>Badges</span></a>
-      <a href="#/settings"><svg aria-hidden="true"><use href="/icons.svg#settings"/></svg><span>Settings</span></a>
-      <a id="admin-nav" href="#/admin" hidden><svg aria-hidden="true"><use href="/icons.svg#shield"/></svg><span>Admin</span></a>
+      <a href="#/my-skills"><svg aria-hidden="true"><use href="/icons.svg#list"/></svg><span class="nav-label">My listings</span></a>
+      <a href="#/dashboard"><svg aria-hidden="true"><use href="/icons.svg#dashboard"/></svg><span class="nav-label">Dashboard</span></a>
+      <a href="#/updates"><svg aria-hidden="true"><use href="/icons.svg#refresh"/></svg><span class="nav-label">Updates</span><span id="blue-dot" class="notification-dot blue" hidden aria-label="Unread updates"></span><span id="red-dot" class="notification-dot red" hidden aria-label="New alerts"></span></a>
+      <a href="#/announcements"><svg aria-hidden="true"><use href="/icons.svg#megaphone"/></svg><span class="nav-label">Announcements</span><span id="announcement-dot" class="notification-dot blue" hidden aria-label="Unread announcements"></span></a>
+      <a href="#/badges"><svg aria-hidden="true"><use href="/icons.svg#badge"/></svg><span class="nav-label">Badges</span></a>
+      <a href="#/settings"><svg aria-hidden="true"><use href="/icons.svg#settings"/></svg><span class="nav-label">Settings</span></a>
+      <a id="admin-nav" href="#/admin" hidden><svg aria-hidden="true"><use href="/icons.svg#shield"/></svg><span class="nav-label">Admin</span></a>
       <p class="sidebar-label">Help</p>
-      <a href="/docs/"><svg aria-hidden="true"><use href="/icons.svg#book"/></svg><span>Docs</span></a>
-      <a href="/faq/"><svg aria-hidden="true"><use href="/icons.svg#help"/></svg><span>FAQ</span></a>
-      <a href="/why-skilltube/"><svg aria-hidden="true"><use href="/icons.svg#info"/></svg><span>Why SkillTube</span></a>
-      <a href="/llms.txt"><svg aria-hidden="true"><use href="/icons.svg#code"/></svg><span>For AI tools</span></a>
+      <a href="/docs/"><svg aria-hidden="true"><use href="/icons.svg#book"/></svg><span class="nav-label">Docs</span></a>
+      <a href="/faq/"><svg aria-hidden="true"><use href="/icons.svg#help"/></svg><span class="nav-label">FAQ</span></a>
+      <a href="/why-skilltube/"><svg aria-hidden="true"><use href="/icons.svg#info"/></svg><span class="nav-label">Why SkillTube</span></a>
+      <a href="/llms.txt"><svg aria-hidden="true"><use href="/icons.svg#code"/></svg><span class="nav-label">For AI tools</span></a>
     </nav>
   </aside>
   <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <div class="rail-tip" id="rail-tip" aria-hidden="true"></div>
   <main id="main" class="app-main"><div id="auth-error"></div><div id="breadcrumb-slot"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="#/home">SkillTube</a><span> / </span><h1 aria-current="page">Home</h1></nav></div><div id="app" class="page-content"><p>Loading...</p></div></main>
   <footer class="footer"><div class="container">
   <nav class="footer-links" aria-label="Footer">

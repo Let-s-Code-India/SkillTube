@@ -67,6 +67,8 @@ const table = {
   UNKNOWN_SETTING: "That setting does not exist.",
   WRONG_TYPE: "The setting value must keep its existing data type.",
   USER_NOT_FOUND: "That user could not be found.",
+  AMBIGUOUS_USERNAME:
+    "More than one account uses that username. Ask the person for their exact GitHub profile.",
   BAD_ROLE: "Choose a supported administrator role.",
   BAD_TIMES: "The end time must be after the start time.",
   ONE_PER_DAY: "Only one announcement can be created per day.",

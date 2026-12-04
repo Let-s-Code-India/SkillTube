@@ -14,10 +14,12 @@ import {
 import { showError } from "../errors.js";
 import { refreshNotificationDots } from "../components/notification-dots.js";
 import { listingCard } from "../components/cards.js";
+import { badgeCard, getBadgeImagePaths } from "../components/badges.js";
 
 // Followed-developer feed and unread state.
 export async function render(app) {
   const controls = document.createElement("div");
+  controls.className = "page-actions";
   const mark = document.createElement("button");
   mark.type = "button";
   mark.className = "btn secondary";
@@ -152,24 +154,21 @@ async function renderAchievementNotices(app) {
     empty.textContent = "No badges earned yet.";
     list.append(empty);
   } else {
+    // The shared badge card keeps the picture and the text in two tidy columns.
+    let paths = new Map();
+    try {
+      paths = await getBadgeImagePaths();
+    } catch {
+      /* Badge pictures are optional here; the card shows a placeholder icon instead. */
+    }
     for (const [index, badge] of active.entries()) {
-      const card = document.createElement("article");
-      card.className = "card badge-card";
-      const name = document.createElement("h3");
-      name.textContent = badge.name || "SkillTube badge";
-      const info = document.createElement("p");
-      info.className = "mut";
-      info.textContent = badge.tier || "";
+      const card = badgeCard(paths, badge, { showReason: true });
       if (index < unseen) {
         const fresh = document.createElement("span");
-        fresh.className = "notification-dot red";
+        fresh.className = "badge-new";
         fresh.textContent = "New";
-        fresh.setAttribute("aria-label", "New badge");
-        card.append(fresh);
+        card.querySelector("h3")?.append(fresh);
       }
-      const reason = document.createElement("p");
-      reason.textContent = badge.reason || "";
-      card.append(name, info, reason);
       list.append(card);
     }
   }
