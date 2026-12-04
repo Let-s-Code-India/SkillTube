@@ -229,6 +229,9 @@ img {
   }
 }
 
+/* the hidden attribute must always win, so the Admin link stays gone for non-admins */
+[hidden] { display:none !important; }
+
 /*
  * Purpose: Define page containers, navigation, hero, sections, and footer layout.
  * Loaded by: the public static pages and app shell.
