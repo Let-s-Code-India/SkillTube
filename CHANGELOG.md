@@ -5,6 +5,17 @@ All notable changes to SkillTube are documented here.
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.3] - 2026-12-05
+
+### Added
+
+- A weekly digest for AI tools at `/digest.md` (also `/digest.txt`): what is new, what is rising, what changed, the busiest topics and trending searches. It is rebuilt about every 30 minutes from public data only, never contains source links, and is described in `llms.txt` (this needs `13_digest.sql` on the database).
+
+### Security
+
+- Image uploads: an SVG with a prefixed script tag, a prefixed event handler or an unquoted link is now refused.
+- Choosing a country now requires that the connection's country can be detected.
+
 ## [1.0.2] - 2026-12-03
 
 ### Changed

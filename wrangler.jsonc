@@ -20,6 +20,8 @@
       "/robots.txt",
       "/llms.txt",
       "/llms-full.txt",
+      "/digest.md",
+      "/digest.txt",
       "/topic/*",
       "/leaderboard",
       "/leaderboard/",
