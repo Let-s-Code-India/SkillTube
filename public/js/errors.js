@@ -108,7 +108,7 @@ const table = {
   BAD_TARGET: "This action is not valid.",
   BAD_TOPIC: "Choose only valid main topics.",
   TAGS_BAD_TEXT:
-    "Tags may use lower-case letters, numbers, spaces and + # . - only, up to 15 characters.",
+    "Tags may use lower-case letters, numbers, spaces and + # . - only, up to 10 characters.",
   SERVER_ERROR: "Something went wrong. Please try again.",
 };
 // Look up a friendly message for a backend error code.
