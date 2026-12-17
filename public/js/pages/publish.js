@@ -3,11 +3,11 @@
  * Called by: public/js/app.js for the publish wizard route.
  * Security: Treat route parameters and backend values as untrusted; backend authorization remains authoritative.
  */
-import { call, edge } from "../api.js";
+import { call, edge, edgeForm } from "../api.js";
 import { getGithubToken } from "../auth.js";
 import { showError } from "../errors.js";
 import { toast } from "../components/toasts.js";
-import { topicSlugs } from "../topics.js";
+import { topicSlugs, topicLabels, tagTree } from "../topics.js";
 
 // Listing categories and description templates shown in the first wizard step.
 const listingTypes = {
@@ -76,7 +76,9 @@ export async function render(app) {
   };
   // A half-filled form survives a reload or an accidental route change (kept only in this tab).
   const draftKey = "skilltube.publish.draft";
+  let finished = false;
   function saveDraft() {
+    if (finished) return;
     try {
       sessionStorage.setItem(draftKey, JSON.stringify({ step, type, topicChoices, levelTwo, levelThree, values }));
     } catch {}
@@ -115,9 +117,9 @@ export async function render(app) {
     host.append(heading);
     if (step === 0) renderType();
     if (step === 1) renderRepoAndText();
-    if (step === 2) renderTopics();
-    if (step === 3) renderLevelTags(2);
-    if (step === 4) renderLevelTags(3);
+    if (step === 2) renderTagStep(1);
+    if (step === 3) renderTagStep(2);
+    if (step === 4) renderTagStep(3);
   }
 
   // Let the author choose a listing category before entering its details.
@@ -200,119 +202,232 @@ export async function render(app) {
     host.append(next);
   }
 
-  // Topic and level-specific tag selection.
-  // Render bounded checkbox controls and retain selected values.
-  function checkboxGroup(labelText, choices, count, selected, limitText) {
-    const fieldset = document.createElement("fieldset");
-    const legend = document.createElement("legend");
-    legend.textContent = `${labelText} (${limitText})`;
-    fieldset.append(legend);
-    choices.forEach(
-      /* Process each choice in the collection. */
-      (choice) => {
-        const label = document.createElement("label");
-        label.className = "chip";
-        const input = document.createElement("input");
-        input.type = "checkbox";
-        input.value = typeof choice === "string" ? choice : choice.slug;
-        if (selected.includes(input.value)) input.checked = true;
-        input.addEventListener(
-          "change",
-          /* Handle the change event. */
-          () => {
-            const value = input.value;
-            if (input.checked && selected.length >= count) {
-              input.checked = false;
-              toast(`Choose exactly ${count} tags.`);
-              return;
-            }
-            if (input.checked) selected.push(value);
-            else selected.splice(selected.indexOf(value), 1);
-          },
-        );
-        label.append(
-          input,
-          document.createTextNode(
-            typeof choice === "string" ? choice : choice.label || choice.slug,
-          ),
-        );
-        fieldset.append(label);
-      },
-    );
-    return fieldset;
+  // ---------------------------------------------------------------------
+  // Tag steps: 3 main topics -> 9 level-2 tags -> 27 level-3 tags.
+  // Every main topic brings 3 suggested level-2 tags, every level-2 tag brings
+  // 3 suggested level-3 tags (15 / 45 / 135 in all). On every level the author
+  // may also type an own tag of up to 10 characters.
+  // ---------------------------------------------------------------------
+  const CUSTOM_MAX = 10;
+  const CUSTOM_RE = /^[a-z0-9][a-z0-9 +#.-]{0,9}$/;
+  const levelRule = {
+    1: { need: 3, key: "t1", name: "main topics" },
+    2: { need: 9, key: "t2", name: "level-2 tags" },
+    3: { need: 27, key: "t3", name: "level-3 tags" },
+  };
+  let treePromise;
+  // The suggestion tree comes from the database; the built-in copy is the fallback.
+  function loadTree() {
+    if (!treePromise) {
+      treePromise = call("tag_tree")
+        .then((rows) =>
+          Array.isArray(rows) &&
+          rows.some((r) => r.level === 1) &&
+          rows.some((r) => r.level === 2) &&
+          rows.some((r) => r.level === 3)
+            ? rows
+            : null,
+        )
+        .catch(() => null)
+        .then((rows) => rows || builtInTree());
+    }
+    return treePromise;
+  }
+  function builtInTree() {
+    return [
+      ...topicSlugs.map((slug) => ({ level: 1, slug, label: topicLabels[slug] || slug, parent: null })),
+      ...tagTree.l2.map(([slug, label, parent]) => ({ level: 2, slug, label, parent })),
+      ...tagTree.l3.map(([slug, label, parent]) => ({ level: 3, slug, label, parent })),
+    ];
+  }
+  // Show an error without wiping the wizard.
+  function fail(code, arg) {
+    let box = host.querySelector("[data-publish-error]");
+    if (!box) {
+      box = document.createElement("p");
+      box.dataset.publishError = "1";
+      box.setAttribute("role", "alert");
+      host.prepend(box);
+    }
+    showError(box, code, arg);
+  }
+  function note(text) {
+    const p = document.createElement("p");
+    p.className = "mut";
+    p.textContent = text;
+    return p;
+  }
+  function button(text, onClick) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn";
+    b.textContent = text;
+    b.addEventListener("click", onClick);
+    return b;
   }
 
-  // Load and render the main-topic choices.
-  async function renderTopics() {
-    topicChoices = await call("tag_picker", { p_level: 1, p_q: "" });
-    const group = checkboxGroup(
-      "Choose main topics",
-      topicChoices.length ? topicChoices : topicSlugs,
-      3,
-      values.t1,
-      "choose 3",
-    );
-    const next = document.createElement("button");
-    next.type = "button";
-    next.className = "btn";
-    next.textContent = "Continue";
-    next.addEventListener(
-      "click",
-      /* Handle the click event. */
-      () => {
-        if (values.t1.length !== 3) {
-          showError(host, "PICK_THREE_TOPICS");
-          return;
-        }
-        setStep(3);
-      },
-    );
-    host.append(group, next);
-  }
+  // One step for level 1, 2 or 3: suggestions grouped by parent plus own tags.
+  async function renderTagStep(level) {
+    const rule = levelRule[level];
+    const rows = await loadTree();
+    const selected = values[rule.key];
+    const parents = level === 1 ? null : values[levelRule[level - 1].key];
+    const labelOf = new Map(rows.map((r) => [r.slug, r.label || r.slug]));
+    const presets = rows.filter((r) => r.level === level);
+    const presetSet = new Set(presets.map((r) => r.slug));
+    const pool = presets.filter((r) => !parents || parents.includes(r.parent));
+    const poolSet = new Set(pool.map((r) => r.slug));
+    // A parent that was un-chosen on an earlier step takes its suggestions with it.
+    for (let i = selected.length - 1; i >= 0; i--) {
+      if (presetSet.has(selected[i]) && !poolSet.has(selected[i])) selected.splice(i, 1);
+    }
 
-  // Load and render the level-specific tag choices.
-  async function renderLevelTags(level) {
-    const choices = await call("tag_picker", { p_level: level, p_q: "" });
-    const count = level === 2 ? 9 : 27;
-    const selected = level === 2 ? values.t2 : values.t3;
-    const group = checkboxGroup(
-      level === 2 ? "Choose level-2 tags" : "Choose level-3 tags",
-      choices,
-      count,
-      selected,
-      `choose ${count}`,
-    );
-    const submit = document.createElement("button");
-    submit.type = "button";
-    submit.className = "btn";
-    submit.textContent = level === 2 ? "Continue" : "Publish";
-    submit.addEventListener(
-      "click",
-      /* Handle the click event. */
-      () => {
-        if (level === 2) {
-          if (selected.length !== 9) {
-            showError(host, "TAGS_COUNT", "level 2 needs exactly 9 tags");
+    const intro =
+      level === 1
+        ? `Pick ${rule.need} main topics, or type your own.`
+        : `Pick ${rule.need} ${rule.name}. Each ${level === 2 ? "main topic" : "level-2 tag"} you chose brings 3 suggestions. You can also type your own.`;
+    const msg = document.createElement("p");
+    msg.setAttribute("role", "alert");
+    const counter = document.createElement("p");
+    counter.className = "mut";
+    const groups = document.createElement("div");
+
+    function setMsg(text) {
+      msg.textContent = text;
+      msg.className = text ? "error" : "";
+    }
+    function chip(slug, label) {
+      const wrap = document.createElement("label");
+      wrap.className = "chip";
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.value = slug;
+      input.checked = selected.includes(slug);
+      input.addEventListener("change", () => {
+        setMsg("");
+        if (input.checked) {
+          if (selected.length >= rule.need) {
+            input.checked = false;
+            setMsg(`You can choose only ${rule.need}. Untick one first.`);
             return;
           }
-          setStep(4);
-        } else publish();
-      },
+          selected.push(slug);
+        } else {
+          selected.splice(selected.indexOf(slug), 1);
+          if (!poolSet.has(slug)) draw(); // an own tag disappears when unticked
+        }
+        updateCounter();
+      });
+      wrap.append(input, document.createTextNode(label));
+      return wrap;
+    }
+    function groupBox(title) {
+      const fs = document.createElement("fieldset");
+      const lg = document.createElement("legend");
+      lg.textContent = title;
+      fs.append(lg);
+      return fs;
+    }
+    function updateCounter() {
+      counter.textContent = `Chosen ${selected.length} of ${rule.need}`;
+    }
+    function draw() {
+      groups.replaceChildren();
+      if (level === 1) {
+        const fs = groupBox(`Main topics (choose ${rule.need})`);
+        pool.forEach((r) => fs.append(chip(r.slug, r.label || r.slug)));
+        groups.append(fs);
+      } else {
+        parents.forEach((parent) => {
+          const items = pool.filter((r) => r.parent === parent);
+          if (!items.length) return;
+          const fs = groupBox(`Under ${labelOf.get(parent) || parent}`);
+          items.forEach((r) => fs.append(chip(r.slug, r.label || r.slug)));
+          groups.append(fs);
+        });
+      }
+      const own = selected.filter((s) => !poolSet.has(s));
+      if (own.length) {
+        const fs = groupBox("Your own tags");
+        own.forEach((s) => fs.append(chip(s, s)));
+        groups.append(fs);
+      }
+      updateCounter();
+    }
+
+    // Own tag: lower-case letters, numbers, space + # . - and at most 10 characters.
+    const own = field(`Your own tag (up to ${CUSTOM_MAX} characters)`);
+    own.input.maxLength = CUSTOM_MAX;
+    function addOwn() {
+      const slug = own.input.value.toLowerCase().replace(/\s+/g, " ").trim();
+      if (!CUSTOM_RE.test(slug) || slug.includes("http") || slug.includes("www.")) {
+        setMsg(`An own tag may use a-z, 0-9, space + # . - and up to ${CUSTOM_MAX} characters.`);
+        return;
+      }
+      if (selected.includes(slug)) {
+        setMsg("You already chose this tag.");
+        return;
+      }
+      if (selected.length >= rule.need) {
+        setMsg(`You already have ${rule.need}. Untick one to add a new one.`);
+        return;
+      }
+      setMsg("");
+      selected.push(slug);
+      own.input.value = "";
+      draw();
+      saveDraft();
+    }
+    own.input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addOwn();
+      }
+    });
+    const addBtn = button("Add my tag", addOwn);
+
+    const nav = document.createElement("div");
+    nav.className = "chips";
+    nav.append(
+      button("Back", () => setStep(step - 1)),
+      button(level === 3 ? "Publish" : "Continue", () => {
+        if (selected.length !== rule.need) {
+          setMsg(`Choose exactly ${rule.need} ${rule.name}. You have ${selected.length}.`);
+          return;
+        }
+        if (level < 3) setStep(step + 1);
+        else publish();
+      }),
     );
-    host.append(group, submit);
+    const extra = [];
+    if (level > 1) {
+      extra.push(
+        button("Pick all suggested", () => {
+          setMsg("");
+          pool.forEach((r) => {
+            if (selected.length < rule.need && !selected.includes(r.slug)) selected.push(r.slug);
+          });
+          draw();
+          saveDraft();
+        }),
+      );
+    }
+    host.append(note(intro), counter, groups, own.wrap, addBtn, ...extra, msg, nav);
+    draw();
   }
 
   // Validate the completed listing and submit it to the backend.
   async function publish() {
     if (values.t3.length !== 27) {
-      showError(host, "TAGS_COUNT", "level 3 needs exactly 27 tags");
+      fail("TAGS_COUNT");
       return;
     }
     const token = getGithubToken();
     if (!token) {
-      showError(host, "GITHUB_TOKEN_MISSING");
+      fail("GITHUB_TOKEN_MISSING");
       return;
     }
+    host.querySelectorAll("button").forEach((b) => { b.disabled = true; });
     try {
       const result = await edge("add-skill", {
         repo_url: values.repo,
@@ -322,12 +437,73 @@ export async function render(app) {
         tags: { t1: values.t1, t2: values.t2, t3: values.t3 },
         github_token: token,
       });
+      finished = true;
       clearDraft();
       toast("Listing published.");
-      location.hash = `#/skill/${result.skill_id}`;
+      renderLogoStep(result.skill_id);
     } catch (error) {
-      showError(host, error.code, error.arg);
+      host.querySelectorAll("button").forEach((b) => { b.disabled = false; });
+      fail(error.code, error.arg);
     }
+  }
+
+  // After publishing: optional SVG logo (the listing must exist before it can have an image).
+  function renderLogoStep(skillId) {
+    const go = () => { location.hash = `#/skill/${skillId}`; };
+    const rules = profile?.image_rules || {};
+    const maxBytes = rules.skill_max_bytes || 3072;
+    const pngOk = Boolean(rules.skill_png);
+    host.replaceChildren();
+    const heading = document.createElement("h2");
+    heading.textContent = "Published. Add a logo (optional)";
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = pngOk ? "image/svg+xml,image/png" : "image/svg+xml";
+    const preview = document.createElement("img");
+    preview.alt = "Logo preview";
+    preview.width = 96;
+    preview.height = 96;
+    preview.hidden = true;
+    let previewUrl = "";
+    input.addEventListener("change", () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      const file = input.files?.[0];
+      previewUrl = file ? URL.createObjectURL(file) : "";
+      preview.hidden = !file;
+      if (file) preview.src = previewUrl;
+    });
+    const upload = button("Upload logo", async () => {
+      const file = input.files?.[0];
+      if (!file) return fail("BAD_IMAGE");
+      if (file.type !== "image/svg+xml" && !(pngOk && file.type === "image/png")) {
+        return fail(file.type === "image/png" ? "PNG_NOT_ALLOWED" : "BAD_IMAGE");
+      }
+      if (file.size > maxBytes) return fail("FILE_TOO_BIG", String(maxBytes));
+      const form = new FormData();
+      form.append("action", "upload");
+      form.append("target", "skill");
+      form.append("skill_id", skillId);
+      form.append("file", file, file.name);
+      upload.disabled = true;
+      try {
+        await edgeForm("save-image", form);
+        toast("Logo saved.");
+        go();
+      } catch (error) {
+        upload.disabled = false;
+        fail(error.code, error.arg);
+      }
+    });
+    const nav = document.createElement("div");
+    nav.className = "chips";
+    nav.append(upload, button("Skip for now", go));
+    host.append(
+      heading,
+      note(`Your listing is live. Add a logo: a plain SVG up to ${Math.round(maxBytes / 1024)} KB${pngOk ? " (PNG is allowed for your account too)" : ""}. No scripts and no outside links inside the SVG. You can change it later under My skills.`),
+      input,
+      preview,
+      nav,
+    );
   }
 
   setStep(startStep);
