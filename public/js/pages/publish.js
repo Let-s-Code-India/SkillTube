@@ -412,7 +412,12 @@ export async function render(app) {
         }),
       );
     }
-    host.append(note(intro), counter, groups, own.wrap, addBtn, ...extra, msg, nav);
+    const actions = document.createElement("div");
+    actions.className = "chips";
+    actions.style.cssText = "display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 16px;";
+    actions.append(addBtn, ...extra);
+    nav.style.cssText = "display:flex;flex-wrap:wrap;gap:12px;margin-top:16px;";
+    host.append(note(intro), counter, groups, own.wrap, actions, msg, nav);
     draw();
   }
 
