@@ -210,22 +210,29 @@ export async function render(app, { id }) {
     async () => {
       source.disabled = true;
       actionError.textContent = "";
+      // Open the tab inside the tap itself: browsers block a tab that is opened after a wait.
+      const tab = window.open("", "_blank");
+      if (tab) tab.opener = null;
       try {
         const repository = await call("get_download_link", { p_skill: id });
         if (
           typeof repository !== "string" ||
           !repository.startsWith("https://github.com/")
         ) {
+          if (tab) tab.close();
           showError(actionError, "SOURCE_UNAVAILABLE");
           return;
         }
         const url = safeUrl(repository, { allowHash: false, allowPath: false });
         if (!url || new URL(url).hostname !== "github.com") {
+          if (tab) tab.close();
           showError(actionError, "SOURCE_UNAVAILABLE");
           return;
         }
-        window.open(url, "_blank", "noopener,noreferrer");
+        if (tab) tab.location.href = url;
+        else window.location.assign(url);
       } catch (e) {
+        if (tab) tab.close();
         showError(actionError, e.code, e.arg);
       } finally {
         source.disabled = false;
