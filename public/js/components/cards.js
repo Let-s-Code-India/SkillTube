@@ -71,7 +71,7 @@ function tagSlug(value) {
 }
 
 // Render a public listing card using text-safe DOM nodes.
-export function listingCard(skill) {
+export function listingCard(skill, { showTags = true } = {}) {
   const article = document.createElement("article");
   article.className = "card listing-card";
   article.append(imageFrame(skill.image, skill.name));
@@ -129,17 +129,18 @@ export function listingCard(skill) {
     link.textContent = tag;
     chips.append(link);
   }
-  content.append(chips);
+  if (showTags) content.append(chips);
 
   const stats = document.createElement("p");
   stats.className = "listing-stats";
   const comments = skill.comments ?? skill.comment_count;
   const time = skill.updated_at || skill.created_at;
   const timeAgo = time ? `${Math.max(1, Math.round((Date.now() - Date.parse(time)) / 86400000))}d ago` : "";
+  const count = (value, one, many) => `${Number(value || 0).toLocaleString()} ${Number(value || 0) === 1 ? one : many}`;
   stats.textContent = [
-    `${Number(skill.views || 0).toLocaleString()} views`,
-    `${Number(skill.stars || 0).toLocaleString()} stars`,
-    comments !== undefined ? `${Number(comments || 0).toLocaleString()} comments` : null,
+    count(skill.views, "view", "views"),
+    count(skill.stars, "star", "stars"),
+    comments !== undefined ? count(comments, "comment", "comments") : null,
     timeAgo || null,
   ].filter(Boolean).join(" · ");
   content.append(stats);
