@@ -4,7 +4,7 @@
  * Security: Treat route parameters and backend values as untrusted; backend authorization remains authoritative.
  */
 import { call, edge, edgeForm } from "../api.js";
-import { getGithubToken } from "../auth.js";
+import { getGithubToken, signIn } from "../auth.js";
 import { showError } from "../errors.js";
 import { toast } from "../components/toasts.js";
 import { topicSlugs, topicLabels, tagTree } from "../topics.js";
@@ -51,9 +51,49 @@ function field(labelText, type = "text") {
   return { wrap, input };
 }
 
+// GitHub gives the site a short-lived permission only at sign-in. Without it a listing cannot
+// be checked as yours, so ask for it up front instead of failing at the very last step.
+function renderReconnect(app, expired = false) {
+  app.replaceChildren();
+  const box = document.createElement("section");
+  box.className = "card";
+  const heading = document.createElement("h2");
+  heading.textContent = "Reconnect GitHub to publish";
+  const why = document.createElement("p");
+  why.textContent = expired
+    ? "GitHub's permission for this session has ended, so we cannot confirm that the repository is yours."
+    : "To confirm that the repository is yours, SkillTube needs a fresh permission from GitHub. GitHub gives it only when you sign in, and it ends when you close this tab or stay away for long.";
+  const saved = document.createElement("p");
+  saved.className = "mut";
+  saved.textContent = "Your filled-in answers are kept. You come back to this page after signing in.";
+  const status = document.createElement("div");
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "btn";
+  button.textContent = "Reconnect GitHub";
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    try {
+      await signIn("#/publish");
+    } catch (error) {
+      button.disabled = false;
+      showError(status, error.code, error.arg);
+    }
+  });
+  const hint = document.createElement("p");
+  hint.className = "mut";
+  hint.textContent = "If nothing changes, use Sign out in the profile menu and sign in again.";
+  box.append(heading, why, saved, button, status, hint);
+  app.append(box);
+}
+
 // Render the publish route into its container.
 export async function render(app) {
   const profile = await call("me_state");
+  if (!getGithubToken()) {
+    renderReconnect(app);
+    return;
+  }
   if (profile?.country_days_left === undefined || profile.country == null) {
     const p = document.createElement("p");
     p.textContent = "Choose your country in Settings before publishing.";
@@ -447,6 +487,13 @@ export async function render(app) {
       toast("Listing published.");
       renderLogoStep(result.skill_id);
     } catch (error) {
+      if (error.code === "GITHUB_TOKEN_MISSING") {
+        // The permission ended while the wizard was open: keep the answers, ask to reconnect.
+        try { sessionStorage.removeItem("skilltube.github_token"); } catch {}
+        saveDraft();
+        renderReconnect(app, true);
+        return;
+      }
       host.querySelectorAll("button").forEach((b) => { b.disabled = false; });
       fail(error.code, error.arg);
     }
