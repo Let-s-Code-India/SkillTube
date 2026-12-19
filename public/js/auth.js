@@ -16,8 +16,24 @@ export async function getSession() {
   return getAuthSession();
 }
 // Redirect to GitHub through the configured Supabase OAuth client.
-export function signIn() {
+// returnTo (for example "#/publish") is where the app brings the person back after GitHub.
+export function signIn(returnTo) {
+  try {
+    if (typeof returnTo === "string" && returnTo.startsWith("#/")) {
+      sessionStorage.setItem("skilltube.return_to", returnTo);
+    }
+  } catch {}
   return signInWithGithub();
+}
+// Read and forget the place the person asked to return to after signing in.
+export function takeReturnTo() {
+  try {
+    const value = sessionStorage.getItem("skilltube.return_to");
+    sessionStorage.removeItem("skilltube.return_to");
+    return typeof value === "string" && value.startsWith("#/") ? value : null;
+  } catch {
+    return null;
+  }
 }
 // End the current Supabase session.
 export function signOut() {
