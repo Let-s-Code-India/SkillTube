@@ -77,7 +77,7 @@ const table = {
   BAD_SETTING_VALUE: "Enter a valid JSON value for this setting.",
   GITHUB_UNAVAILABLE: "GitHub is unavailable. Please try again shortly.",
   GITHUB_TOKEN_MISSING:
-    "Your GitHub session expired. Sign out and sign in again.",
+    "Your GitHub permission ended. Use Reconnect GitHub, then publish again.",
   BAD_REQUEST: "The request is not valid.",
   BAD_NAME: "The listing name must be 2 to 15 characters.",
   BAD_SHORT: "The short description must be 10 to 150 characters.",
