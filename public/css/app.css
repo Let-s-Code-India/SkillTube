@@ -833,6 +833,12 @@ main {
   white-space:nowrap;
   color: var(--muted);
 }
+.listing-byline a {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.listing-byline > :not(a) { flex: none; }
 .listing-developer-logo {
   width: 28px;
   height: 28px;
@@ -1321,7 +1327,6 @@ dialog.report-dialog textarea {
   display: grid;
   gap: 8px;
 }
-
 /*
  * Purpose: Style page-specific layouts for listings, guides, rankings, and articles.
  * Loaded by: the public static pages and app shell.
