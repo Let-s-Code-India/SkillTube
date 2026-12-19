@@ -4,7 +4,7 @@
  * Security: Treat route parameters and backend data as untrusted; server-side authorization remains authoritative.
  */
 import { hashRoute, routeParts } from "./router.js";
-import { getSession, signIn, gateSession } from "./auth.js";
+import { getSession, signIn, gateSession, takeReturnTo } from "./auth.js";
 import { showError } from "./errors.js";
 import { state } from "./state.js";
 import { ageGate } from "./components/dialogs.js";
@@ -539,6 +539,12 @@ async function renderOnce({ signedOut = false } = {}) {
       /* Re-render after the user saves their country. */
       () => render(),
     );
+    return;
+  }
+  // Back from a "Reconnect GitHub" sign-in: return to the page that asked for it.
+  const returnTo = takeReturnTo();
+  if (returnTo && returnTo.replace(/^#\/?/, "") !== route) {
+    location.hash = returnTo;
     return;
   }
   app.replaceChildren();
