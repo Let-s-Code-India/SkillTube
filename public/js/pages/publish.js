@@ -454,7 +454,7 @@ export async function render(app) {
 
   // After publishing: optional SVG logo (the listing must exist before it can have an image).
   function renderLogoStep(skillId) {
-    const go = () => { location.hash = `#/skill/${skillId}`; };
+    const go = () => { location.hash = "#/my-skills"; };
     const rules = profile?.image_rules || {};
     const maxBytes = rules.skill_max_bytes || 3072;
     const pngOk = Boolean(rules.skill_png);
