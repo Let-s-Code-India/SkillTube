@@ -75,7 +75,7 @@ async function loadSkills(host) {
 
 // Render one listing with its available management actions.
 function renderSkillCard(host, skill) {
-  const card = listingCard(skill);
+  const card = listingCard(skill, { showTags: false });
   const status = document.createElement("p");
   status.className = "listing-management-status";
   status.textContent = skill.deleted_at
