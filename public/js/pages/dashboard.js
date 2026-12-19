@@ -46,7 +46,8 @@ export async function render(app) {
   const kpiValues = [];
   if (data.me?.rank !== undefined && data.me?.rank !== null) kpiValues.push(["Current rank","#"+Number(data.me.rank),"This week's position"]);
   if (data.me?.score !== undefined && data.me?.score !== null) kpiValues.push(["Score",Number(data.me.score||0).toLocaleString(),"Weekly score"]);
-  if (account?.listings_used !== undefined && account?.publish_limit !== undefined) kpiValues.push(["Listings used",`${Number(account.listings_used||0)} / ${Number(account.publish_limit||0)}`,"Quota used"]);
+  const listingsUsed = Number(account?.listings_used ?? account?.skills_count ?? 0);
+  if (account?.publish_limit !== undefined && account?.publish_limit !== null) kpiValues.push(["Listings used",`${listingsUsed} / ${Number(account.publish_limit||0)}`,"Quota used"]);
   if (account?.followers !== undefined && account?.followers !== null) kpiValues.push(["Followers",Number(account.followers||0).toLocaleString(),"Developers following"]);
   for (const [label,value,hint] of kpiValues) {
     const card=el("article",undefined,"card kpi-card");
@@ -64,7 +65,7 @@ export async function render(app) {
     chartGrid.append(placeholder);
   }
   if (account?.publish_limit !== undefined) {
-    donutChart(chartGrid,Number(account.listings_used||0),Number(account.publish_limit||0));
+    donutChart(chartGrid,listingsUsed,Number(account.publish_limit||0));
   } else {
     const placeholder=el("section",undefined,"card chart-card chart-placeholder");
     placeholder.append(el("h2","Listing quota"),el("div",undefined,"skeleton"));
