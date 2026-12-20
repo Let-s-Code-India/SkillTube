@@ -37,6 +37,13 @@ and to `errors.js` before a UI surfaces them.
   `NOTE_TOO_LONG`, `BAD_CHOICE`, `REPLY_TOO_LONG`, `REPORT_CLOSED`,
   `REPORT_NOT_FOUND`, `PARENT_NOT_FOUND`, `PIN_LIMIT`, `PIN_ONLY_COMMENTS`
 
+## Report notifications
+
+- `BAD_SUBSCRIPTION` — The device could not be registered for notifications.
+- `PUSH_UNSUPPORTED` — This browser cannot receive notifications.
+- `PUSH_NEEDS_INSTALL` — On iPhone and iPad, add SkillTube to the Home Screen first.
+- `PUSH_DENIED` — Notifications were not allowed on this device.
+
 ## Administration
 
 - `NOT_ADMIN`, `NOT_ADMIN_WRITER`, `INVITE_*`, `BAD_REASON`, `BAD_ACTION`

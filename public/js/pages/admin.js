@@ -490,7 +490,7 @@ async function renderOverview(panel, error) {
 async function renderReports(panel, error, canWrite) {
   const filterLabel = el("label", "Report queue");
   const filter = document.createElement("select");
-  for (const value of ["needs_decision", "open", "closing_soon"]) {
+  for (const value of ["needs_decision", "serious_live", "escalated", "open", "closing_soon"]) {
     const option = el("option", value.replaceAll("_", " "));
     option.value = value;
     filter.append(option);
@@ -543,6 +543,10 @@ function reportCard(report, reload, canWrite) {
     ),
   );
   if (report.note) card.append(el("p", `Report note: ${report.note}`));
+  if (report.escalated)
+    card.append(el("p", "Reported again: the reporter was not satisfied with the developer's answer.", "error"));
+  if (report.reporter_choice)
+    card.append(el("p", `Reporter response: ${report.reporter_choice === "satisfied" ? "satisfied" : "not satisfied"}${report.reporter_reply ? ` — ${report.reporter_reply}` : ""}`));
   if (report.dev_choice)
     card.append(
       el(
@@ -557,7 +561,7 @@ function reportCard(report, reload, canWrite) {
     link.href = `/skill/${encodeURIComponent(report.skill_id)}`;
     card.append(link);
   }
-  if (canWrite && ["open", "answered", "expired"].includes(report.status)) {
+  if (canWrite && ["open", "answered", "escalated", "expired"].includes(report.status)) {
     const reasonLabel = el("label", "Decision reason (required)");
     const reason = document.createElement("textarea");
     reason.maxLength = 1500;

@@ -36,8 +36,15 @@ export function takeReturnTo() {
   }
 }
 // End the current Supabase session.
-export function signOut() {
+export async function signOut() {
   sessionStorage.removeItem("skilltube.github_token");
+  // Stop report notifications on this device before the session ends (best effort).
+  try {
+    const { disablePush } = await import("./push.js");
+    await disablePush();
+  } catch {
+    /* Signing out must never fail because of notifications. */
+  }
   return signOutFromAuth();
 }
 // Subscribe to authentication changes and notify the app.

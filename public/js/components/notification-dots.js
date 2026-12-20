@@ -33,7 +33,7 @@ export async function refreshNotificationDots() {
     setDot("blue-dot", updates);
     setDot(
       "red-dot",
-      Number(alerts?.reports || 0) + Number(alerts?.badges || 0),
+      Number(alerts?.reports || 0) + Number(alerts?.my_reports || 0) + Number(alerts?.badges || 0),
     );
   } catch {
     /* Dots are a convenience; a failed count must never put an error box on the page. */

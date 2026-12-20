@@ -5,6 +5,19 @@ All notable changes to SkillTube are documented here.
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-20
+
+### Added
+
+- Report notifications (the only push notifications SkillTube sends): one to a reported developer whose report is still unanswered when day 8 begins, and one to the reporter when the developer replies. The text never names the reason, the listing or the reporter. Turn them on in Settings, or from the prompt shown on a later visit (iPhone and iPad need the Home Screen app). Needs `14_report_push.sql` and the `send-push` Edge Function on the backend.
+- Reporter side of a report: "Reports you filed" on the Updates page and a report page (`#/report/<id>`) to say satisfied or report again, once.
+- Report rounds: ordinary reports reach the team only after the developer fails to answer or the reporter reports again; serious reports are visible from the start; an ordinary report closes by itself when the reporter stays silent.
+
+### Changed
+
+- The web app manifest now starts at `/app/`.
+- Terms, Privacy, Community Guidelines, FAQ, docs and the AI-readable sources describe the new report process and notifications.
+
 ## [1.0.3] - 2026-12-05
 
 ### Added

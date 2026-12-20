@@ -2,13 +2,15 @@
 
 SkillTube stores account and activity information needed to run the service. Some profile and listing information is public; private account details are not.
 
-Last updated: 2026-11-25
+Last updated: 2026-12-20
 
 ## What is stored
 
 When you use SkillTube, the service processes your GitHub account details, chosen country, profile information, listings, follows, stars, comments, reports, invites, badges and activity counters. Hosting and service providers also process requests needed to deliver the site.
 
 SkillTube does not store IP addresses or run analytics and advertising trackers. Your chosen country and the identity of a reporter are not public.
+
+If you turn on report notifications, your browser or phone gives SkillTube a push address and keys for that device. SkillTube stores them only to send report notifications (at most one per report and person), and deletes them when you turn notifications off, sign out, delete your account or the device stops accepting them. The message is delivered through your browser or phone maker's push service and never names the reason, the listing or the reporter.
 
 ## What is public
 

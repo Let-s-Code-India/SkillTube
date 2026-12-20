@@ -15,6 +15,7 @@ import { showError } from "../errors.js";
 import { refreshNotificationDots } from "../components/notification-dots.js";
 import { listingCard } from "../components/cards.js";
 import { badgeCard, getBadgeImagePaths } from "../components/badges.js";
+import { statusText, renderMyReports } from "./report.js";
 
 // Followed-developer feed and unread state.
 export async function render(app) {
@@ -118,6 +119,7 @@ export async function render(app) {
     showError(error, e.code, e.arg);
   }
   await renderReportNotices(app);
+  await renderMyReports(app);
   await renderAchievementNotices(app);
 }
 
@@ -223,8 +225,11 @@ async function renderReportNotices(app) {
         ? `Listing report: ${notice.skill_name || "AI resource"}`
         : "Channel report";
     const status = document.createElement("p");
-    status.textContent = `${notice.reason} · ${notice.status} · ${notice.days_left} days left to respond`;
-    card.append(title, status);
+    status.textContent = `${notice.reason} · ${statusText[notice.status] || notice.status} · ${notice.days_left} days left to respond`;
+    const open = document.createElement("a");
+    open.href = `#/report/${encodeURIComponent(notice.id)}`;
+    open.textContent = "Open this report";
+    card.append(title, status, open);
     if (notice.serious) {
       const serious = document.createElement("p");
       serious.className = "error";
@@ -237,7 +242,7 @@ async function renderReportNotices(app) {
       row.textContent = `${message.from}: ${message.body}`;
       card.append(row);
     }
-    if (["open", "answered"].includes(notice.status)) {
+    if (["open", "answered", "escalated"].includes(notice.status)) {
       const form = document.createElement("form");
       const choiceLabel = document.createElement("label");
       choiceLabel.textContent = "Your response";

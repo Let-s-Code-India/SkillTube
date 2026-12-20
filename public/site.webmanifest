@@ -1,7 +1,9 @@
 {
   "name": "SkillTube",
   "short_name": "SkillTube",
-  "start_url": "/",
+  "id": "/app/",
+  "start_url": "/app/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#fffdf7",
   "theme_color": "#17151d",

@@ -23,7 +23,7 @@ The Updates page groups three kinds of activity:
 - **Edited listing** — a developer changes a listing.
 - **New version** — a developer announces a new version.
 
-A blue dot marks new activity for each followed developer. Repeated items are collapsed into a notice such as “and more”. A red dot is used for report notices and new badges.
+A blue dot marks new activity for each followed developer. Repeated items are collapsed into a notice such as “and more”. A red dot is used for report notices and new badges. Phone notifications exist only for reports (see [Responding to reports](/docs/responding-to-reports/)); new listings, updates and announcements appear only as dots in the app.
 
 ## Announce a new version
 

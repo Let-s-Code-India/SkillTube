@@ -225,6 +225,7 @@ const pageModules = {
   settings: "settings",
   badges: "badges",
   invite: "invite",
+  report: "report",
   admin: "admin",
 };
 const titles = {
@@ -238,6 +239,7 @@ const titles = {
   settings: "Settings",
   badges: "Badges",
   invite: "Invite",
+  report: "Report",
   admin: "Admin",
 };
 
@@ -556,6 +558,8 @@ async function renderOnce({ signedOut = false } = {}) {
   } catch (error) {
     showError(app, error.code || "SERVER_ERROR", error.arg);
   }
+  // A later visit (not the first one) may offer report notifications; it never blocks the page.
+  import("./components/push-prompt.js").then((m) => m.maybeAskForPush()).catch(() => {});
 }
 
 window.addEventListener(

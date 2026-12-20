@@ -10,6 +10,7 @@ import { toast } from "../components/toasts.js";
 import { topicSlugs, topicLabels } from "../topics.js";
 import { renderAvatar } from "../components/avatar.js";
 import { imageSource } from "../components/cards.js";
+import { enablePush, disablePush, pushState } from "../push.js";
 
 // Create an element with optional text and a CSS class.
 function node(tag, text, className = "") {
@@ -453,6 +454,48 @@ export async function render(app, context = {}) {
   );
   deleteSection.append(confirmationLabel, deleteButton, deleteError);
 
+  // Report notifications for this device (the only thing SkillTube ever pushes).
+  const notifySection = section("Notifications");
+  const notifyText = node("p", "SkillTube sends a phone notification only for reports: once if a report about you is still unanswered after 7 days, and once when someone replies to a report you filed. New listings, updates and announcements only show as dots inside the app.", "mut");
+  const notifyStatus = node("p");
+  const notifyButton = node("button", "", "btn secondary");
+  notifyButton.type = "button";
+  const notifyError = node("div");
+  notifySection.append(notifyText, notifyStatus, notifyButton, notifyError);
+  // Show the state of this device and the matching button.
+  async function paintNotify() {
+    const state = await pushState();
+    notifyButton.hidden = !["on", "off"].includes(state);
+    notifyStatus.textContent = {
+      on: "Report notifications are on for this device.",
+      off: "Report notifications are off for this device.",
+      blocked: "Notifications are blocked in your browser or phone settings. Allow them for SkillTube there, then return here.",
+      "needs-install": "On iPhone and iPad: open this site in Safari, tap Share, choose Add to Home Screen, then open SkillTube from your Home Screen and come back to this page.",
+      unsupported: "This browser cannot receive notifications. The red dots inside the app still work.",
+    }[state];
+    notifyButton.textContent = state === "on" ? "Turn off" : "Turn on report notifications";
+    notifyButton.dataset.state = state;
+  }
+  notifyButton.addEventListener("click", async () => {
+    notifyButton.disabled = true;
+    notifyError.replaceChildren();
+    try {
+      if (notifyButton.dataset.state === "on") {
+        await disablePush();
+        toast("Report notifications are off for this device.");
+      } else {
+        await enablePush();
+        toast("Report notifications are on for this device.");
+      }
+    } catch (e) {
+      showError(notifyError, e.code, e.arg);
+    } finally {
+      notifyButton.disabled = false;
+      await paintNotify();
+    }
+  });
+  paintNotify();
+
   const layout = node("div", undefined, "settings-layout");
   const nav = node("nav", undefined, "settings-subnav");
   nav.setAttribute("aria-label","Settings sections");
@@ -460,6 +503,7 @@ export async function render(app, context = {}) {
     ["Profile", profileSection],
     ["Interests", interestsSection],
     ["Privacy", privacySection],
+    ["Notifications", notifySection],
     ["Profile image", imageSection],
     ["Country", countrySection],
     ["Invite", shortcutSection],
@@ -474,7 +518,7 @@ export async function render(app, context = {}) {
     nav.append(link);
   }
   const content = node("div", undefined, "settings-content");
-  content.append(profileSection, interestsSection, privacySection, imageSection, countrySection, shortcutSection, signOutSection, deleteSection);
+  content.append(profileSection, interestsSection, privacySection, notifySection, imageSection, countrySection, shortcutSection, signOutSection, deleteSection);
   layout.append(nav, content);
   app.append(layout);
 }

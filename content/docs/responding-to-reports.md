@@ -2,11 +2,13 @@
 
 If someone reports your listing or channel, SkillTube gives you a private notice and a response window. You can see what was reported, but never who submitted the report.
 
-Last updated: 2026-11-25
+Last updated: 2026-12-20
 
 ## Find the report and respond in time
 
-Check the app's Alerts and the red notification dot. Open the notice to see the target, reason and any note. You have **10 days** to answer. SkillTube sends one reminder when 3 days remain.
+Check the red notification dot in the app and open **Updates**, then **Reports about your listings or channel**. Open the notice to see the target, reason and any note. You have **10 days** to answer.
+
+For the first 7 days the report is shown only inside the app (red dot). If it is still unanswered when day 8 begins, SkillTube sends you **one** phone notification, if you turned report notifications on. The notification never says what was reported or by whom. Tap it to open the report directly; about 3 days remain. SkillTube sends no second notification for the same report. If you have not turned notifications on, you only see the red dot and the deadline does not change, so check Updates regularly.
 
 You may add a message of up to 1,500 characters. Explain the facts and include evidence that helps the team understand the change.
 
@@ -23,12 +25,26 @@ You may add a message of up to 1,500 characters. Explain the facts and include e
 
 The team decides whether to remove the listing, block the account, or dismiss the report. If dismissed, a hidden listing returns.
 
+## After you answer
+
+The person who filed the report gets **one** notification and can choose **satisfied** or **not satisfied**.
+
+- **Satisfied:** an ordinary report closes. A serious report is still checked by the team.
+- **No response:** if the reporter does nothing until their time ends, an ordinary report closes automatically and your answer stands. They have until the end of the 10 days, and at least 3 days after your reply.
+- **Not satisfied:** the reporter can report again, once. This second round goes to the SkillTube team **and** to you, you can reply again, and the team can read the whole case and decide.
+- **Serious reports** (malware, hacking tool, illegal, violence/terror) are visible to the team from the start.
+
+## Report notifications
+
+Turn them on in **Settings → Notifications**. On iPhone and iPad, first open the site in Safari, choose Share → Add to Home Screen, then open SkillTube from your Home Screen. SkillTube sends push notifications only for reports. New listings, updates and announcements appear only as dots inside the app. Turn notifications off at any time in Settings.
+
 ## Waiting times
 
 | Step | Time |
 | --- | --- |
 | Your response window | 10 days from the notice |
-| Reminder | One reminder with 3 days left |
+| Phone notification | One, at the start of day 8, only if still unanswered and you turned notifications on |
+| Reporter's time to respond | Until day 10, and at least 3 days after your reply |
 | Appeal acknowledgement | Within 72 hours |
 | Appeal resolution target | Within 30 days |
 

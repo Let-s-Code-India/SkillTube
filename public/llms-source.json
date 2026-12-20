@@ -118,7 +118,22 @@
     {
       "group": "Safety and reports",
       "question": "How long does the developer have to reply?",
-      "answer": "A set window; one reminder is sent three days before it ends."
+      "answer": "10 days. For the first 7 days the report shows only inside the app (red dot). If it is still unanswered when day 8 begins, the developer gets one phone notification, if they turned report notifications on."
+    },
+    {
+      "group": "Safety and reports",
+      "question": "What happens after the developer replies?",
+      "answer": "The reporter gets one notification and can choose satisfied or not satisfied. Not satisfied reports the case again, once, and the second round goes to the SkillTube team and the developer. If the reporter does not respond in time, an ordinary report closes automatically."
+    },
+    {
+      "group": "Safety and reports",
+      "question": "When does the SkillTube team see a report?",
+      "answer": "Serious reports (malware, hacking tool, illegal, violence/terror) from the start. Ordinary reports only if the developer does not answer in time or the reporter reports again."
+    },
+    {
+      "group": "Safety and reports",
+      "question": "Does SkillTube send phone notifications for anything else?",
+      "answer": "No. Phone notifications are only for reports. New listings, updates and announcements appear as dots inside the app. Turn report notifications on in Settings; on iPhone and iPad, add SkillTube to the Home Screen first."
     },
     {
       "group": "Safety and reports",
@@ -327,12 +342,14 @@
     {
       "slug": "reporting-content",
       "title": "Reporting content",
-      "summary": "Report a listing or developer channel when you believe it breaks the community rules. Reports are reviewed, and a report is not by itself proof that a claim is true."
+      "summary": "Report a listing or developer channel when you believe it breaks the community rules. Reports are reviewed, and a report is not by itself proof that a claim is true.",
+      "updated": "2026-12-20"
     },
     {
       "slug": "responding-to-reports",
       "title": "Responding to reports",
-      "summary": "If someone reports your listing or channel, SkillTube gives you a private notice and a response window. You can see what was reported, but never who submitted the report."
+      "summary": "If someone reports your listing or channel, SkillTube gives you a private notice and a response window. You can see what was reported, but never who submitted the report.",
+      "updated": "2026-12-20"
     },
     {
       "slug": "removals-and-appeals",
@@ -347,7 +364,8 @@
     {
       "slug": "announcements-and-updates",
       "title": "Announcements and updates",
-      "summary": "Announcements share news from the SkillTube team. Updates help you follow new activity from developers you follow."
+      "summary": "Announcements share news from the SkillTube team. Updates help you follow new activity from developers you follow.",
+      "updated": "2026-12-20"
     },
     {
       "slug": "badges-and-ranking",
@@ -357,7 +375,8 @@
     {
       "slug": "privacy-and-data",
       "title": "Privacy and data",
-      "summary": "SkillTube stores account and activity information needed to run the service. Some profile and listing information is public; private account details are not."
+      "summary": "SkillTube stores account and activity information needed to run the service. Some profile and listing information is public; private account details are not.",
+      "updated": "2026-12-20"
     },
     {
       "slug": "for-ai-tools",
@@ -382,5 +401,5 @@
     "business",
     "education"
   ],
-  "lastUpdated": "2026-11-25"
+  "lastUpdated": "2026-12-20"
 }
