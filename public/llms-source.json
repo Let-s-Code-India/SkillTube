@@ -143,7 +143,7 @@
     {
       "group": "Safety and reports",
       "question": "Copyright complaint?",
-      "answer": "Use the `takedown_request` issue template or email us."
+      "answer": "Use the takedown_request issue template or email us."
     },
     {
       "group": "Badges and ticks",
@@ -208,7 +208,7 @@
     {
       "group": "Technical",
       "question": "How do I report a security bug?",
-      "answer": "See the Security page and `.well-known/security.txt`."
+      "answer": "See the Security page and .well-known/security.txt."
     },
     {
       "group": "Technical",
@@ -342,14 +342,12 @@
     {
       "slug": "reporting-content",
       "title": "Reporting content",
-      "summary": "Report a listing or developer channel when you believe it breaks the community rules. Reports are reviewed, and a report is not by itself proof that a claim is true.",
-      "updated": "2026-12-20"
+      "summary": "Report a listing or developer channel when you believe it breaks the community rules. Reports are reviewed, and a report is not by itself proof that a claim is true."
     },
     {
       "slug": "responding-to-reports",
       "title": "Responding to reports",
-      "summary": "If someone reports your listing or channel, SkillTube gives you a private notice and a response window. You can see what was reported, but never who submitted the report.",
-      "updated": "2026-12-20"
+      "summary": "If someone reports your listing or channel, SkillTube gives you a private notice and a response window. You can see what was reported, but never who submitted the report."
     },
     {
       "slug": "removals-and-appeals",
@@ -364,8 +362,7 @@
     {
       "slug": "announcements-and-updates",
       "title": "Announcements and updates",
-      "summary": "Announcements share news from the SkillTube team. Updates help you follow new activity from developers you follow.",
-      "updated": "2026-12-20"
+      "summary": "Announcements share news from the SkillTube team. Updates help you follow new activity from developers you follow."
     },
     {
       "slug": "badges-and-ranking",
@@ -375,8 +372,7 @@
     {
       "slug": "privacy-and-data",
       "title": "Privacy and data",
-      "summary": "SkillTube stores account and activity information needed to run the service. Some profile and listing information is public; private account details are not.",
-      "updated": "2026-12-20"
+      "summary": "SkillTube stores account and activity information needed to run the service. Some profile and listing information is public; private account details are not."
     },
     {
       "slug": "for-ai-tools",
@@ -401,5 +397,5 @@
     "business",
     "education"
   ],
-  "lastUpdated": "2026-12-20"
+  "lastUpdated": "2026-12-21"
 }

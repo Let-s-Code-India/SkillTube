@@ -201,29 +201,39 @@ main {
   color:var(--text);text-decoration:none;position:relative;
 }
 .drawer nav a.active,.drawer nav a:hover,.drawer-row:hover { background:var(--surface-2); }
+.drawer-signout {
+  width:100%;margin-top:8px;border:0;font:inherit;text-align:left;cursor:pointer;
+  /* Stay in reach at the bottom of a long phone menu while the list scrolls under it. */
+  position:sticky;bottom:-12px;z-index:1;border-radius:0;background:var(--surface);box-shadow:0 -1px 0 var(--line);
+}
+.drawer-signout[hidden] { display:none; }
 .drawer nav a.active { font-weight:700; }
 .drawer nav a.active svg { color:var(--link); }
 .drawer nav a svg,.drawer-row svg { flex:none;width:20px;height:20px; }
 .sidebar-label { margin:16px 12px 4px;text-transform:uppercase;font:700 12px/1.2 var(--font-mono);color:var(--text-muted); }
 .notification-dot {
   box-sizing:border-box;
+  flex:none;
   min-width:18px;
-  width:18px;
   height:18px;
   margin-left:auto;
-  padding:0;
-  display:grid;
-  place-items:center;
-  overflow:hidden;
-  border-radius:50%;
+  padding:0 5px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:999px;
   background:var(--danger);
   color:#fff;
   font:700 10px/1 var(--font-sans);
   font-variant-numeric:normal;
+  white-space:nowrap;
+  vertical-align:middle;
 }
+.notification-dot[hidden] { display:none; }
+.notification-dot.red { background:var(--danger); }
 .notification-dot.blue { background:var(--link); }
 .notification-dot + .notification-dot { margin-left:6px; }
-.notification-dot > span { width:100%;height:100%;display:grid;place-items:center;line-height:1; }
+.notification-dot > span { display:block;line-height:1; }
 .drawer-backdrop { position:fixed;z-index:79;inset:64px 0 0;background:rgba(0,0,0,.45); }
 .drawer-backdrop[hidden] { display:none; }
 .drawer-lock { overflow:hidden; }
@@ -395,6 +405,7 @@ main {
   .app-header #menu,
   .drawer-heading,
   .drawer nav .drawer-account,
+  .drawer nav .drawer-signout,
   .drawer .rail-skip { display:none; }
   .app-header .brand { grid-column:1;justify-self:start; }
   .app-header .top-search { grid-column:2; }

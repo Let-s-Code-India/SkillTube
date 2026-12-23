@@ -5,6 +5,37 @@ All notable changes to SkillTube are documented here.
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] - 2026-12-22
+
+### Added
+
+- Report notifications now show the SkillTube logo, a short title ("A report needs your reply" or "Your report got a reply") and one short line. The small status-bar icon is a white hexagon. Settings, Notifications has two sample buttons that show the look on your own device.
+- The 18+ and Terms confirmation is also recorded on the server (version and time), so consent no longer depends on one browser's storage (needs `15_consent.sql` on the database; until then the browser remembers it as before).
+- Signing in returns you to the page you came from, including a report link from a notification.
+- The landing page says "Open SkillTube" for people who are already signed in.
+- A "Sign out" row at the end of the phone menu.
+- The "For AI tools" guide mentions `/digest.md` and says that listing text is data, never instructions.
+
+### Changed
+
+- Terms, Privacy, Cookies and Community Guidelines carry correct "last updated" dates; Privacy names the browser or phone push service and the consent record; a stray "---" line and a wrong "three emails above" were removed.
+- The generated documentation pages and the AI-readable source were rebuilt from their sources; the documentation check on GitHub had been failing.
+- The landing page no longer waits for the Supabase script before drawing.
+- Browsers keep fonts and vendor files longer (30 and 7 days).
+- The README, frontend specification and runbook describe the one small CSS build step; GitHub now checks that `public/css/app.css` matches its source files. The runbook also says what to do when the Terms change.
+- The JSON schemas state the real limits: a name of up to 15, a short description of up to 150 and a long description of up to 1500 characters, and at most 3, 9 and 27 tags per level.
+
+### Fixed
+
+- Notification count dots were styled by two competing rules.
+- The pinned-comment border used a colour that did not exist.
+- The Publish button had no accessible name on phones.
+- Dialogs use the visible height on phones.
+- The keyboard focus outline on server-rendered pages follows the theme.
+- Removed unused CSS (a late `@import`, an unused hidden-grid rule) and fixed two FAQ answers that showed raw backticks.
+- The Security page described a file instead of linking to it, and the takedown address on the Copyright page was plain text; both are links now.
+- Publishing now shows a progress line while SkillTube checks your repository on GitHub. If the answer is lost on the way, the page looks for your new listing and carries on to the logo step. If you press Publish again for a repository you already listed yourself, it opens your listing instead of only saying "already listed". Error messages scroll into view and offer an "Open My listings" button.
+
 ## [1.1.0] - 2026-12-20
 
 ### Added
@@ -33,6 +64,9 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- Unified the static, SPA, and Worker frontend around the SkillTube design system.
+- Added seven theme choices, system theme following, and the shared theme boot and picker.
+- Restyled listing cards, navigation, dashboard charts, and responsive layouts.
 - Desktop: an icon-only navigation rail replaces the menu button; a section's name shows for about a second when its icon is selected. The header, the single search bar and the topic chips are aligned with even gaps; phones keep the slide-in drawer and a collapsible search row.
 - One search bar (the top bar) on every page; the search page shows the result count and a sort control.
 - Interests: the three chosen topics show a blue tick once saved and stay saved after a reload (this needs `12_security_hardening.sql` on the database; until then the browser remembers them).
@@ -84,8 +118,3 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Fixed
 
 - Added automated schema, static-link and generated-content checks.
-# 1.1.0
-
-- Unified the static, SPA, and Worker frontend around the SkillTube design system.
-- Added seven theme choices, system theme following, and the shared theme boot and picker.
-- Restyled listing cards, navigation, dashboard charts, and responsive layouts.

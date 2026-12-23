@@ -20,7 +20,7 @@
     "check:comments": "node tools/check-comments.mjs",
     "check:contrast": "node tools/check-contrast.mjs",
     "check:seo": "node tools/check-seo.mjs",
-    "check:budgets": "node tools/check-budgets.mjs",
+    "check:budgets": "node tools/build-css.mjs --check && node tools/check-budgets.mjs",
     "check:head": "node tools/normalize-head.mjs --check",
     "check:flows": "npm run build && node tools/ui-flows.mjs",
     "check:ui": "npm run build && node tools/ui-smoke.mjs",

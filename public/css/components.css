@@ -351,7 +351,7 @@
   background: var(--surface-raised);
 }
 .comment.pinned {
-  border-color: var(--gold);
+  border-color: var(--warning);
 }
 .comment p {
   margin: 8px 0;
@@ -390,29 +390,6 @@
   display: block;
   margin: 8px 0;
 }
-.notification-dot {
-  display: inline-flex;
-  min-width: 10px;
-  min-height: 10px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  padding: 2px 6px;
-  margin-left: 6px;
-  color: #fff;
-  font-size: 11px;
-  line-height: 1;
-  vertical-align: middle;
-}
-.notification-dot[hidden] {
-  display: none;
-}
-.notification-dot.blue {
-  background: #0b84ff;
-}
-.notification-dot.red {
-  background: #e61c24;
-}
 .page-actions {
   display: flex;
   flex-wrap: wrap;
@@ -447,6 +424,7 @@
 dialog.report-dialog {
   width: min(520px, calc(100% - 24px));
   max-height: 90vh;
+  max-height: 90dvh;
   overflow: auto;
   border: 1px solid var(--line);
   border-radius: 8px;

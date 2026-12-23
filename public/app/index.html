@@ -25,7 +25,7 @@
       <button class="icon-button search-toggle" id="search-toggle" type="button" aria-label="Open search" aria-expanded="false"><svg aria-hidden="true"><use href="/icons.svg#search"/></svg></button>
       <form class="top-search" id="top-search" role="search"><label class="visually-hidden" for="top-search-input">Search SkillTube</label><input id="top-search-input" name="q" placeholder="Search AI resources or @username" autocomplete="off"><button type="submit" aria-label="Search"><svg aria-hidden="true"><use href="/icons.svg#search"/></svg><span class="visually-hidden">Search</span></button></form>
       <div class="nav-actions">
-        <a class="btn publish-button" href="#/publish"><svg aria-hidden="true"><use href="/icons.svg#publish"/></svg><span>Publish</span></a>
+        <a class="btn publish-button" href="#/publish" aria-label="Publish"><svg aria-hidden="true"><use href="/icons.svg#publish"/></svg><span>Publish</span></a>
         <button class="icon-button" id="theme-button" type="button" aria-label="Theme: System" aria-haspopup="menu" aria-expanded="false"><svg aria-hidden="true"><use href="/icons.svg#theme-system"/></svg></button>
         <div class="profile-wrap"><button class="profile-button" id="profile-button" type="button" aria-label="Profile menu" aria-haspopup="menu" aria-expanded="false"><span id="profile-avatar">S</span></button><div class="profile-menu card" id="profile-menu" role="menu" hidden></div></div>
       </div>
@@ -55,6 +55,7 @@
       <a href="/faq/"><svg aria-hidden="true"><use href="/icons.svg#help"/></svg><span class="nav-label">FAQ</span></a>
       <a href="/why-skilltube/"><svg aria-hidden="true"><use href="/icons.svg#info"/></svg><span class="nav-label">Why SkillTube</span></a>
       <a href="/llms.txt"><svg aria-hidden="true"><use href="/icons.svg#code"/></svg><span class="nav-label">For AI tools</span></a>
+      <button type="button" class="drawer-row drawer-signout" id="drawer-signout" hidden><svg aria-hidden="true"><use href="/icons.svg#logout"/></svg><span class="nav-label">Sign out</span></button>
     </nav>
   </aside>
   <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>

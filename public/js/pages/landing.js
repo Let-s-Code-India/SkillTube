@@ -3,7 +3,7 @@
  * Called by: public/index.html.
  * Security: Treat route parameters and backend values as untrusted; backend authorization remains authoritative.
  */
-import { call } from "../api.js";
+import { call, getAuthSession } from "../api.js";
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.getRegistrations()
@@ -61,4 +61,16 @@ async function load() {
     /* The public tags endpoint can be unavailable; the page remains usable. */
   }
 }
+// People who are already signed in see "Open SkillTube" instead of "Sign in with GitHub".
+async function markSignedIn() {
+  try {
+    if (!(await getAuthSession())) return;
+    document.querySelectorAll('[data-cta="sign-in"]').forEach((link) => {
+      link.textContent = "Open SkillTube";
+    });
+  } catch {
+    /* The buttons keep their normal text. */
+  }
+}
 load();
+markSignedIn();

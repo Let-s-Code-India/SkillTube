@@ -83,55 +83,58 @@ export async function call(name, args = {}) {
   }
   return data;
 }
-// Call an authenticated Edge Function with the current access token.
-export async function edge(name, body = {}) {
+// Send one request to an Edge Function. A dropped connection or a timeout becomes a coded error,
+// so the page can say "could not reach the server" instead of a vague failure.
+async function postToFunction(name, init, timeoutMs) {
   const s = await session();
   if (!s) throw { code: "LOGIN_REQUIRED" };
-  const r = await fetch(`${config.supabaseUrl}/functions/v1/${name}`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${s.access_token}`,
-      apikey: config.supabaseAnonKey,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(body),
-  });
-  const data = await r.json().catch(
-    /* Handle a rejected asynchronous operation. */
-    () => ({ ok: false, code: "SERVER_ERROR" }),
+  const controller = timeoutMs ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+  try {
+    let r;
+    try {
+      r = await fetch(`${config.supabaseUrl}/functions/v1/${name}`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${s.access_token}`,
+          apikey: config.supabaseAnonKey,
+          ...init.headers,
+        },
+        body: init.body,
+        signal: controller?.signal,
+      });
+    } catch (cause) {
+      throw { code: controller?.signal.aborted ? "REQUEST_TIMEOUT" : "NETWORK_ERROR", raw: cause };
+    }
+    const data = await r.json().catch(
+      /* Handle a rejected asynchronous operation. */
+      () => ({ ok: false, code: "SERVER_ERROR" }),
+    );
+    if (!r.ok || data.ok === false)
+      throw {
+        code: data.code || "SERVER_ERROR",
+        arg: data.arg || null,
+        raw: data,
+      };
+    return data;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+// Call an authenticated Edge Function with the current access token.
+// options.timeoutMs stops waiting after that long (the server may still finish its work).
+export function edge(name, body = {}, options = {}) {
+  return postToFunction(
+    name,
+    { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) },
+    options.timeoutMs,
   );
-  if (!r.ok || data.ok === false)
-    throw {
-      code: data.code || "SERVER_ERROR",
-      arg: data.arg || null,
-      raw: data,
-    };
-  return data;
 }
 
 // Upload multipart form data through an authenticated Edge Function.
-export async function edgeForm(name, formData) {
-  const s = await session();
-  if (!s) throw { code: "LOGIN_REQUIRED" };
-  const r = await fetch(`${config.supabaseUrl}/functions/v1/${name}`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${s.access_token}`,
-      apikey: config.supabaseAnonKey,
-    },
-    body: formData,
-  });
-  const data = await r.json().catch(
-    /* Handle a rejected asynchronous operation. */
-    () => ({ ok: false, code: "SERVER_ERROR" }),
-  );
-  if (!r.ok || data.ok === false)
-    throw {
-      code: data.code || "SERVER_ERROR",
-      arg: data.arg || null,
-      raw: data,
-    };
-  return data;
+export function edgeForm(name, formData) {
+  return postToFunction(name, { headers: {}, body: formData });
 }
 
 // Resolve a developer username and update the signed-in user's follow state.

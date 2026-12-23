@@ -2,13 +2,13 @@
 
 If someone reports your listing or channel, SkillTube gives you a private notice and a response window. You can see what was reported, but never who submitted the report.
 
-Last updated: 2026-12-20
+Last updated: 2026-12-21
 
 ## Find the report and respond in time
 
 Check the red notification dot in the app and open **Updates**, then **Reports about your listings or channel**. Open the notice to see the target, reason and any note. You have **10 days** to answer.
 
-For the first 7 days the report is shown only inside the app (red dot). If it is still unanswered when day 8 begins, SkillTube sends you **one** phone notification, if you turned report notifications on. The notification never says what was reported or by whom. Tap it to open the report directly; about 3 days remain. SkillTube sends no second notification for the same report. If you have not turned notifications on, you only see the red dot and the deadline does not change, so check Updates regularly.
+For the first 7 days the report is shown only inside the app (red dot). If it is still unanswered when day 8 begins, SkillTube sends you **one** phone notification, if you turned report notifications on. The notification shows the SkillTube logo, the title “A report needs your reply” and a short line with the days left. It never says what was reported or by whom. Tap it to open the report directly; about 3 days remain. SkillTube sends no second notification for the same report. If you have not turned notifications on, you only see the red dot and the deadline does not change, so check Updates regularly.
 
 You may add a message of up to 1,500 characters. Explain the facts and include evidence that helps the team understand the change.
 

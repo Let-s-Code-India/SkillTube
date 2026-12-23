@@ -2,7 +2,7 @@
 
 Announcements share news from the SkillTube team. Updates help you follow new activity from developers you follow.
 
-Last updated: 2026-11-25
+Last updated: 2026-12-21
 
 ## Contents
 
@@ -14,6 +14,8 @@ Last updated: 2026-11-25
 ## Team announcements
 
 Announcements appear in a pinned banner and on the **Announcements** page in the app. At most one announcement is posted per day. Open the page to read current and earlier announcements.
+
+When the Terms, Privacy Policy or Community Guidelines change in a material way, the date at the top of the page changes and an announcement explains what changed.
 
 ## Updates from followed developers
 

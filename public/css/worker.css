@@ -201,7 +201,7 @@ footer {
   font-size: 14px;
 }
 :focus-visible {
-  outline: 3px solid #005fcc;
+  outline: 3px solid var(--focus, #005fcc);
 }
 @media (prefers-reduced-motion: reduce) {
   * {

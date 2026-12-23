@@ -81,3 +81,9 @@ export async function disablePush() {
     /* Nothing to turn off. */
   }
 }
+// Ask the notification worker to show a sample (no server involved) so the look can be checked.
+export async function previewPush(kind) {
+  const reg = await navigator.serviceWorker?.getRegistration("/");
+  if (!reg?.active) throw { code: "PUSH_UNSUPPORTED" };
+  reg.active.postMessage({ type: "preview", kind: kind === "reporter" ? "reporter" : "developer" });
+}

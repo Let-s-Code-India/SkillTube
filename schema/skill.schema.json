@@ -20,8 +20,8 @@
   ],
   "properties": {
     "id": { "type": "string", "format": "uuid" },
-    "name": { "type": "string" },
-    "short_desc": { "type": "string" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 15 },
+    "short_desc": { "type": "string", "maxLength": 150 },
     "image": { "$ref": "#/definitions/image" },
     "views": { "type": "integer", "minimum": 0 },
     "stars": { "type": "integer", "minimum": 0 },
@@ -39,14 +39,14 @@
       },
       "additionalProperties": false
     },
-    "long_desc": { "type": "string" },
+    "long_desc": { "type": "string", "maxLength": 1500 },
     "tags": {
       "type": "object",
       "required": ["t1", "t2", "t3"],
       "properties": {
-        "t1": { "type": "array", "items": { "type": "string" } },
-        "t2": { "type": "array", "items": { "type": "string" } },
-        "t3": { "type": "array", "items": { "type": "string" } }
+        "t1": { "type": "array", "maxItems": 3, "items": { "type": "string" } },
+        "t2": { "type": "array", "maxItems": 9, "items": { "type": "string" } },
+        "t3": { "type": "array", "maxItems": 27, "items": { "type": "string" } }
       },
       "additionalProperties": false
     }

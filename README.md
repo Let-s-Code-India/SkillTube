@@ -90,9 +90,12 @@ Read the [documentation index](docs/README.md), [security model](docs/SECURITY_M
 
 ## Local development
 
-The website has no frontend bundler or site build step. Open this repository in
-Codespaces, edit files under `public/` or `worker/`, and use the repository's
-Cloudflare Workers Builds deployment for the live service. For local checks:
+The website has no framework and no bundler. One small script joins the CSS
+files into `public/css/app.css` (`npm run build`); the joined file is committed,
+so after editing any file in `public/css/` run it and commit both. Open this
+repository in Codespaces, edit files under `public/` or `worker/`, and use the
+repository's Cloudflare Workers Builds deployment for the live service. For
+local checks:
 
 ```sh
 npm ci

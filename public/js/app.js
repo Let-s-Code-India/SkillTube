@@ -458,6 +458,8 @@ async function renderOnce({ signedOut = false } = {}) {
   renderTopicChips();
   const adminLink = document.querySelector("#admin-nav");
   if (adminLink) adminLink.hidden = true;
+  const drawerSignOut = document.querySelector("#drawer-signout");
+  if (drawerSignOut) drawerSignOut.hidden = true;
   try {
     state.session = await getSession();
   } catch (error) {
@@ -504,7 +506,7 @@ async function renderOnce({ signedOut = false } = {}) {
     showError(app, gate.code || "ACCOUNT_NOT_READY", gate.arg);
     return;
   }
-  const accepted = await ageGate(app, render);
+  const accepted = await ageGate(app, render, state.session?.user?.id);
   if (!accepted) return;
   let account;
   try {
@@ -517,6 +519,7 @@ async function renderOnce({ signedOut = false } = {}) {
   }
   state.profile = account;
   paintProfile(account, state.session);
+  if (drawerSignOut) drawerSignOut.hidden = false;
   renderedUserId = state.session?.user?.id || null;
   const profileMenu = document.querySelector("#profile-menu");
   if (profileMenu) {
@@ -561,6 +564,9 @@ async function renderOnce({ signedOut = false } = {}) {
   // A later visit (not the first one) may offer report notifications; it never blocks the page.
   import("./components/push-prompt.js").then((m) => m.maybeAskForPush()).catch(() => {});
 }
+
+// The phone menu has no avatar menu, so it carries its own Sign out row.
+document.querySelector("#drawer-signout")?.addEventListener("click", () => signOut().catch(() => {}));
 
 window.addEventListener(
   "hashchange",

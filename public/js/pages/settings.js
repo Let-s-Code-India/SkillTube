@@ -10,7 +10,7 @@ import { toast } from "../components/toasts.js";
 import { topicSlugs, topicLabels } from "../topics.js";
 import { renderAvatar } from "../components/avatar.js";
 import { imageSource } from "../components/cards.js";
-import { enablePush, disablePush, pushState } from "../push.js";
+import { enablePush, disablePush, pushState, previewPush } from "../push.js";
 
 // Create an element with optional text and a CSS class.
 function node(tag, text, className = "") {
@@ -461,11 +461,33 @@ export async function render(app, context = {}) {
   const notifyButton = node("button", "", "btn secondary");
   notifyButton.type = "button";
   const notifyError = node("div");
-  notifySection.append(notifyText, notifyStatus, notifyButton, notifyError);
+  // A sample notification, shown by this device only, to check how the real ones will look.
+  const previewRow = node("div", undefined, "page-actions");
+  previewRow.hidden = true;
+  const previewLabel = node("p", "See how a notification looks on this device:", "mut");
+  const previewDeveloper = node("button", "Sample: a report needs your reply", "btn secondary");
+  const previewReporter = node("button", "Sample: your report got a reply", "btn secondary");
+  previewDeveloper.type = "button";
+  previewReporter.type = "button";
+  for (const [button, kind] of [[previewDeveloper, "developer"], [previewReporter, "reporter"]]) {
+    button.addEventListener("click", async () => {
+      notifyError.replaceChildren();
+      try {
+        await previewPush(kind);
+        toast("Sample sent. Look in your notifications.");
+      } catch (e) {
+        showError(notifyError, e.code, e.arg);
+      }
+    });
+  }
+  previewRow.append(previewDeveloper, previewReporter);
+  notifySection.append(notifyText, notifyStatus, notifyButton, previewLabel, previewRow, notifyError);
+  previewLabel.hidden = true;
   // Show the state of this device and the matching button.
   async function paintNotify() {
     const state = await pushState();
     notifyButton.hidden = !["on", "off"].includes(state);
+    previewLabel.hidden = previewRow.hidden = state !== "on";
     notifyStatus.textContent = {
       on: "Report notifications are on for this device.",
       off: "Report notifications are off for this device.",

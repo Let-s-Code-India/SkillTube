@@ -280,7 +280,9 @@ export async function render(app) {
       ...tagTree.l3.map(([slug, label, parent]) => ({ level: 3, slug, label, parent })),
     ];
   }
-  // Show an error without wiping the wizard.
+  // After these results the listing may exist, so the person is pointed to My listings.
+  const checkListings = new Set(["REPO_ALREADY_LISTED", "REPO_LISTED_DELETED", "PUBLISH_UNCERTAIN", "REQUEST_TIMEOUT", "NETWORK_ERROR"]);
+  // Show an error without wiping the wizard, and bring it into view (the Publish button is far below the top).
   function fail(code, arg) {
     let box = host.querySelector("[data-publish-error]");
     if (!box) {
@@ -290,6 +292,30 @@ export async function render(app) {
       host.prepend(box);
     }
     showError(box, code, arg);
+    host.querySelector("[data-publish-link]")?.remove();
+    if (checkListings.has(code)) {
+      const link = document.createElement("a");
+      link.className = "btn secondary";
+      link.href = "#/my-skills";
+      link.dataset.publishLink = "1";
+      link.textContent = "Open My listings";
+      box.after(link);
+    }
+    box.scrollIntoView?.({ block: "center" });
+  }
+  // A visible "working" line next to the Publish button, so a slow answer never looks like nothing happened.
+  function showProgress(text) {
+    host.querySelector("[data-publish-status]")?.remove();
+    const wrap = document.createElement("div");
+    wrap.dataset.publishStatus = "1";
+    wrap.setAttribute("role", "status");
+    const label = document.createElement("p");
+    label.textContent = text;
+    const bar = document.createElement("progress");
+    bar.setAttribute("aria-label", "Publishing");
+    wrap.append(label, bar);
+    host.append(wrap);
+    wrap.scrollIntoView?.({ block: "nearest" });
   }
   function note(text) {
     const p = document.createElement("p");
@@ -461,8 +487,64 @@ export async function render(app) {
     draw();
   }
 
+  // Compare text the way a person would: trimmed, single spaces, no capitals.
+  function plain(text) {
+    return String(text || "").trim().replace(/\s+/g, " ").toLowerCase();
+  }
+  // Find the author's own listing that matches what was typed (name and short description).
+  // `skip` holds listings that existed before this attempt, so only one created by it can match.
+  async function findOwnListing(skip, deleted = false) {
+    let rows;
+    try {
+      rows = await call("my_skills");
+    } catch {
+      return null;
+    }
+    if (!Array.isArray(rows)) return null;
+    const hits = rows.filter(
+      (row) =>
+        Boolean(row.deleted_at) === deleted &&
+        !skip.has(row.id) &&
+        plain(row.name) === plain(values.name) &&
+        plain(row.short_desc) === plain(values.short),
+    );
+    hits.sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")));
+    return hits[0] || null;
+  }
+  // A slow server can finish just after the connection was lost, so look twice before giving up.
+  async function waitForListing(skip) {
+    for (const pause of [1500, 4000]) {
+      await new Promise((resolve) => setTimeout(resolve, pause));
+      const found = await findOwnListing(skip);
+      if (found) return found;
+    }
+    return null;
+  }
+  let publishing = false;
+  // Leave the wizard: the listing exists, so offer the optional logo (or go on when it already has one).
+  function listingExists(skillId, existing, alreadyThere) {
+    publishing = false;
+    finished = true;
+    clearDraft();
+    toast(alreadyThere ? "This listing is already published." : "Listing published.");
+    if (alreadyThere && existing?.image?.path) {
+      // Only move on when the person is still on this page (they may have gone elsewhere while waiting).
+      if (location.hash.startsWith("#/publish")) location.hash = "#/my-skills";
+      return;
+    }
+    renderLogoStep(skillId);
+  }
+  // Show why publishing stopped and let the person try again.
+  function stopPublishing(code, arg) {
+    publishing = false;
+    host.querySelector("[data-publish-status]")?.remove();
+    host.querySelectorAll("button").forEach((b) => { b.disabled = false; });
+    fail(code, arg);
+  }
+
   // Validate the completed listing and submit it to the backend.
   async function publish() {
+    if (publishing) return;
     if (values.t3.length !== 27) {
       fail("TAGS_COUNT");
       return;
@@ -472,31 +554,69 @@ export async function render(app) {
       fail("GITHUB_TOKEN_MISSING");
       return;
     }
+    publishing = true;
+    host.querySelector("[data-publish-error]")?.remove();
+    host.querySelector("[data-publish-link]")?.remove();
     host.querySelectorAll("button").forEach((b) => { b.disabled = true; });
+    showProgress("Publishing. SkillTube is checking your repository on GitHub. Please keep this page open.");
+    // The listings that exist now: a new one afterwards came from this attempt, even if the answer is lost.
+    const before = new Set();
     try {
-      const result = await edge("add-skill", {
-        repo_url: values.repo,
-        name: values.name,
-        short_desc: values.short,
-        long_desc: values.long,
-        tags: { t1: values.t1, t2: values.t2, t3: values.t3 },
-        github_token: token,
-      });
-      finished = true;
-      clearDraft();
-      toast("Listing published.");
-      renderLogoStep(result.skill_id);
-    } catch (error) {
-      if (error.code === "GITHUB_TOKEN_MISSING") {
-        // The permission ended while the wizard was open: keep the answers, ask to reconnect.
-        try { sessionStorage.removeItem("skilltube.github_token"); } catch {}
-        saveDraft();
-        renderReconnect(app, true);
+      for (const row of (await call("my_skills")) || []) before.add(row.id);
+    } catch {}
+    let skillId = null;
+    let error = null;
+    try {
+      const result = await edge(
+        "add-skill",
+        {
+          repo_url: values.repo,
+          name: values.name,
+          short_desc: values.short,
+          long_desc: values.long,
+          tags: { t1: values.t1, t2: values.t2, t3: values.t3 },
+          github_token: token,
+        },
+        { timeoutMs: 90000 },
+      );
+      skillId = result.skill_id;
+    } catch (caught) {
+      error = caught;
+    }
+    if (skillId) {
+      listingExists(skillId, null, false);
+      return;
+    }
+    const code = error?.code;
+    if (code === "GITHUB_TOKEN_MISSING") {
+      // The permission ended while the wizard was open: keep the answers, ask to reconnect.
+      try { sessionStorage.removeItem("skilltube.github_token"); } catch {}
+      saveDraft();
+      publishing = false;
+      renderReconnect(app, true);
+      return;
+    }
+    if (code === "REPO_ALREADY_LISTED") {
+      // Usually our own first press: the listing exists but its answer never reached the page.
+      const mine = await findOwnListing(new Set());
+      if (mine) {
+        listingExists(mine.id, mine, true);
         return;
       }
-      host.querySelectorAll("button").forEach((b) => { b.disabled = false; });
-      fail(error.code, error.arg);
+      stopPublishing((await findOwnListing(new Set(), true)) ? "REPO_LISTED_DELETED" : "REPO_ALREADY_LISTED");
+      return;
     }
+    if (!code || code === "SERVER_ERROR" || code === "NETWORK_ERROR" || code === "REQUEST_TIMEOUT") {
+      // The answer is unclear: the listing may have been created anyway. Check before calling it a failure.
+      const created = await waitForListing(before);
+      if (created) {
+        listingExists(created.id, created, false);
+        return;
+      }
+      stopPublishing(code === "NETWORK_ERROR" || code === "REQUEST_TIMEOUT" ? code : "PUBLISH_UNCERTAIN");
+      return;
+    }
+    stopPublishing(code, error.arg);
   }
 
   // After publishing: optional SVG logo (the listing must exist before it can have an image).
@@ -506,6 +626,7 @@ export async function render(app) {
     const maxBytes = rules.skill_max_bytes || 3072;
     const pngOk = Boolean(rules.skill_png);
     host.replaceChildren();
+    host.scrollIntoView?.({ block: "start" });
     const heading = document.createElement("h2");
     heading.textContent = "Published. Add a logo (optional)";
     const input = document.createElement("input");

@@ -15,11 +15,14 @@ import {
 export async function getSession() {
   return getAuthSession();
 }
+// A place inside the app that is safe to come back to: "#/" plus a short route, no scripts or other sites.
+const SAFE_RETURN = /^#\/[A-Za-z][A-Za-z0-9/_.:,=&%?-]{0,240}$/;
 // Redirect to GitHub through the configured Supabase OAuth client.
 // returnTo (for example "#/publish") is where the app brings the person back after GitHub.
-export function signIn(returnTo) {
+// Without it, the page the person is on now is used, so a link from a notification is not lost.
+export function signIn(returnTo = location.hash) {
   try {
-    if (typeof returnTo === "string" && returnTo.startsWith("#/")) {
+    if (typeof returnTo === "string" && SAFE_RETURN.test(returnTo)) {
       sessionStorage.setItem("skilltube.return_to", returnTo);
     }
   } catch {}
@@ -30,7 +33,7 @@ export function takeReturnTo() {
   try {
     const value = sessionStorage.getItem("skilltube.return_to");
     sessionStorage.removeItem("skilltube.return_to");
-    return typeof value === "string" && value.startsWith("#/") ? value : null;
+    return typeof value === "string" && SAFE_RETURN.test(value) ? value : null;
   } catch {
     return null;
   }

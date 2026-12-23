@@ -11,6 +11,8 @@ const externalRoutes = new Set([
   "/robots.txt",
   "/sitemap.xml",
   "/llms.txt",
+  "/digest.md",
+  "/digest.txt",
   "/sitemap-pages.xml",
   "/licenses/BRAND.md",
   "/developers",

@@ -20,7 +20,14 @@ const table = {
   COUNTRY_LOCKED: "Country changes are locked for now.",
   BAD_COUNTRY: "Choose a valid country.",
   PUBLISH_LIMIT: "You have reached your current publish limit.",
-  REPO_ALREADY_LISTED: "This repository is already listed.",
+  REPO_ALREADY_LISTED:
+    "This repository is already listed. If you listed it, look in My listings.",
+  PUBLISH_UNCERTAIN:
+    "We could not confirm that the listing was published. Open My listings to check before you publish again.",
+  REQUEST_TIMEOUT:
+    "SkillTube is taking longer than usual. Open My listings to check before you publish again.",
+  REPO_LISTED_DELETED:
+    "You deleted a listing for this repository. Open My listings and press Undo delete while it is available.",
   EDIT_LOCKED: "This item is locked from editing for now.",
   NOT_YOUR_SKILL: "This listing belongs to another developer.",
   TAGS_COUNT: "Choose the required number of tags.",

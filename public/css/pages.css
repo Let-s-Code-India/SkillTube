@@ -91,6 +91,9 @@
 .publish-wizard .chip { gap:8px;cursor:pointer; }
 .publish-wizard .chip input { margin:0; }
 .publish-wizard .chip:has(input:checked) { border-color:var(--link);background:var(--surface-2); }
+.publish-wizard [data-publish-status],.publish-wizard [data-publish-error] { scroll-margin:120px 0 24px; }
+.publish-wizard [data-publish-status] progress { width:100%;max-width:320px;height:8px;accent-color:var(--link); }
+.publish-wizard [data-publish-link] { display:inline-flex;margin:0 0 16px; }
 .field { display:grid;gap:6px;margin-bottom:16px; }
 .field input,.field textarea,.field select { min-height:44px;width:100%;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);padding:10px 12px; }
 .field textarea { min-height:180px;resize:vertical; }

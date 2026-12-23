@@ -1,7 +1,8 @@
 # Frontend specification
 
-The frontend is plain HTML, CSS and native ES modules. It has no build step and
-uses no framework. Public pages must render without JavaScript. The app uses
+The frontend is plain HTML, CSS and native ES modules. It uses no framework and
+no bundler; one small script (`npm run build`) joins the CSS files into the
+committed `public/css/app.css`. Public pages must render without JavaScript. The app uses
 hash routes and keeps GitHub provider tokens only for the current tab.
 
 The shared frontend uses semantic theme tokens and the `skilltube.theme`
