@@ -34,7 +34,9 @@ export async function render(app) {
     return;
   }
   const form = document.createElement("form");
+  form.className = "invite-form";
   const label = document.createElement("label");
+  label.className = "field";
   label.textContent = "Have an invite code?";
   const input = document.createElement("input");
   input.type = "text";
@@ -50,8 +52,11 @@ export async function render(app) {
   skip.type = "button";
   skip.className = "btn secondary";
   skip.textContent = "Skip";
+  const actions = document.createElement("div");
+  actions.className = "page-actions";
+  actions.append(redeem, skip);
   const error = document.createElement("div");
-  form.append(label, redeem, skip, error);
+  form.append(label, actions, error);
   section.append(form);
   app.append(section);
   form.addEventListener(

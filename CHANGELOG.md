@@ -34,7 +34,8 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The keyboard focus outline on server-rendered pages follows the theme.
 - Removed unused CSS (a late `@import`, an unused hidden-grid rule) and fixed two FAQ answers that showed raw backticks.
 - The Security page described a file instead of linking to it, and the takedown address on the Copyright page was plain text; both are links now.
-- Publishing now shows a progress line while SkillTube checks your repository on GitHub. If the answer is lost on the way, the page looks for your new listing and carries on to the logo step. If you press Publish again for a repository you already listed yourself, it opens your listing instead of only saying "already listed". Error messages scroll into view and offer an "Open My listings" button.
+- Publishing now shows a progress line while SkillTube checks your repository on GitHub. If the answer is lost on the way, the page looks for your new listing and carries on to the logo step. If you press Publish again for a repository you already listed yourself, it opens your listing instead of only saying "already listed". Error messages scroll into view and offer an "Open My listings" button. On phones the "Published" heading is no longer hidden under the top bar after publishing.
+- The Invite page no longer squeezes the code box and the Redeem code and Skip buttons together; they have clear gaps on phones and on desktop, and a refused code shows its message below the buttons.
 
 ## [1.1.0] - 2026-12-20
 
