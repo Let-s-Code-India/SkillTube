@@ -394,7 +394,7 @@ export async function render(app, context = {}) {
   const shortcutSection = section("Invite");
   const invite = node("a", "Open invite page", "btn secondary");
   invite.href = "#/invite";
-  shortcutSection.append(invite);
+  shortcutSection.append(node("p", "Share your invite code. When a friend joins with it, you both get bonus listing slots.", "mut"), invite);
 
   // Session and account lifecycle actions.
   const signOutSection = section("Sign out");

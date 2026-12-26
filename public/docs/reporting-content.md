@@ -37,4 +37,4 @@ For general questions, [contact us](/contact/). For security issues, use the [Se
 
 ## Page navigation
 
-[Previous: Limits and rules](/docs/limits-and-rules/) · [Next: Responding to reports](/docs/responding-to-reports/)
+[Previous: Invite playbook](/docs/invite-playbook/) · [Next: Responding to reports](/docs/responding-to-reports/)

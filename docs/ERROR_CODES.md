@@ -44,9 +44,17 @@ and to `errors.js` before a UI surfaces them.
 - `PUSH_NEEDS_INSTALL` — On iPhone and iPad, add SkillTube to the Home Screen first.
 - `PUSH_DENIED` — Notifications were not allowed on this device.
 
+## Invites
+
+- `INVITE_NOT_FOUND` — That invite code could not be found.
+- `INVITE_SELF` — You cannot use your own invite code.
+- `INVITE_ALREADY_HANDLED` — This account has already used a code (or finished the old invite prompt).
+- `invite_overview` raises only `LOGIN_REQUIRED` and `ACCOUNT_NOT_READY`; a missing
+  function arrives as `SERVER_ERROR`, and the Invite page then shows the code only.
+
 ## Administration
 
-- `NOT_ADMIN`, `NOT_ADMIN_WRITER`, `INVITE_*`, `BAD_REASON`, `BAD_ACTION`
+- `NOT_ADMIN`, `NOT_ADMIN_WRITER`, `BAD_REASON`, `BAD_ACTION`
 - `OWNER_ONLY`, `REASON_REQUIRED`, `NOT_A_SKILL_REPORT`, `BAD_DECISION`,
   `ONE_TARGET`, `UNKNOWN_SETTING`, `WRONG_TYPE`, `USER_NOT_FOUND`,
   `AMBIGUOUS_USERNAME` (two accounts share a username), `BAD_ROLE`

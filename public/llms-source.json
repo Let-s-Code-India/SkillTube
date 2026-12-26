@@ -106,6 +106,31 @@
       "answer": "No. The repo owner must be the logged-in account."
     },
     {
+      "group": "Invites and rewards",
+      "question": "How do invites work?",
+      "answer": "Every account has a 10-character invite code and link. A friend who enters your code gets +1 listing slot at once, and you get +1 listing slot for every 10 friends who publish a listing."
+    },
+    {
+      "group": "Invites and rewards",
+      "question": "Where do I find my invite code?",
+      "answer": "Open Invite in the profile menu. You can copy your code or link there and see how many friends joined, how many count and how close you are to your next slot."
+    },
+    {
+      "group": "Invites and rewards",
+      "question": "What counts as a friend?",
+      "answer": "A friend counts once they have entered your code and published a listing. Friends who are blocked or who delete their account stop counting."
+    },
+    {
+      "group": "Invites and rewards",
+      "question": "Can I enter more than one invite code?",
+      "answer": "No. Each account can enter one friend's code, once, and cannot use its own code."
+    },
+    {
+      "group": "Invites and rewards",
+      "question": "Are there rules for inviting?",
+      "answer": "Invite real people, keep to one account each, and do not spam or trade codes. Read Invites and rewards for the rules and the invite playbook for tips."
+    },
+    {
       "group": "Safety and reports",
       "question": "How do I report a listing?",
       "answer": "Use Report on the skill or channel; pick a reason and add a note up to 150 characters."
@@ -340,6 +365,16 @@
       "summary": "SkillTube uses activity limits and cooldowns to keep publishing and community actions manageable. The app shows an error when an action is unavailable."
     },
     {
+      "slug": "invites-and-rewards",
+      "title": "Invites and rewards",
+      "summary": "Invite developers you know to SkillTube and both of you get more room to publish. This guide explains the invite code, the rewards for you and your friend, what counts as a friend, the ranks and the fair-use rules."
+    },
+    {
+      "slug": "invite-playbook",
+      "title": "Invite playbook",
+      "summary": "A short guide to inviting developers well: who to ask, what to say, where to share and what to avoid. A good invite feels like a recommendation from a friend, and it is the fastest way to earn more listing slots."
+    },
+    {
       "slug": "reporting-content",
       "title": "Reporting content",
       "summary": "Report a listing or developer channel when you believe it breaks the community rules. Reports are reviewed, and a report is not by itself proof that a claim is true."
@@ -397,5 +432,5 @@
     "business",
     "education"
   ],
-  "lastUpdated": "2026-12-21"
+  "lastUpdated": "2026-12-26"
 }

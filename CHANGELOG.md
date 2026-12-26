@@ -9,6 +9,10 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Invite rewards for both sides. A friend who enters your invite code gets +1 listing slot at once; you get +1 listing slot for every 10 friends who publish a listing. A friend who already has a listing counts immediately. The numbers (`invitees_per_slot`, `invite_welcome_slots`, `invite_rank_steps`) are settings in Admin, Limits and timing and apply as soon as they are saved. Needs `16_invite_rewards.sql` on the database; until it is run, the Invite page shows the code only.
+- A new Invite page: your code and a share link (`#/invite?code=...`) with Copy code, Copy link and Share buttons, what each side gets, your progress (Joined, Counted, Waiting and a bar to the next slot), four private ranks (3, 10, 25 and 50 friends) and how your listing limit adds up. A friend who opens your link signs in with GitHub and comes back to the code box with the code filled in.
+- "Invite" in the profile menu and the side menu, a Dashboard banner for people who have not entered a friend's code ("Not now" hides it in that browser) and a clearer Invite section in Settings.
+- Two new guides, "Invites and rewards" and "Invite playbook", a short "Publish slots" section in "Limits and rules", and five FAQ answers about invites (51 questions now).
 - Report notifications now show the SkillTube logo, a short title ("A report needs your reply" or "Your report got a reply") and one short line. The small status-bar icon is a white hexagon. Settings, Notifications has two sample buttons that show the look on your own device.
 - The 18+ and Terms confirmation is also recorded on the server (version and time), so consent no longer depends on one browser's storage (needs `15_consent.sql` on the database; until then the browser remembers it as before).
 - Signing in returns you to the page you came from, including a report link from a notification.
@@ -18,6 +22,8 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- The invite part of the listing limit (`profiles.extra_slots`) is now worked out by the database from live data and kept in step automatically: when a friend publishes, is blocked or deletes their account, and when an Admin setting changes. Do not edit that column by hand; change the settings instead.
+- The Invite page no longer has a Skip button. The Dashboard banner has "Not now" instead.
 - Terms, Privacy, Cookies and Community Guidelines carry correct "last updated" dates; Privacy names the browser or phone push service and the consent record; a stray "---" line and a wrong "three emails above" were removed.
 - The generated documentation pages and the AI-readable source were rebuilt from their sources; the documentation check on GitHub had been failing.
 - The landing page no longer waits for the Supabase script before drawing.
@@ -35,7 +41,7 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Removed unused CSS (a late `@import`, an unused hidden-grid rule) and fixed two FAQ answers that showed raw backticks.
 - The Security page described a file instead of linking to it, and the takedown address on the Copyright page was plain text; both are links now.
 - Publishing now shows a progress line while SkillTube checks your repository on GitHub. If the answer is lost on the way, the page looks for your new listing and carries on to the logo step. If you press Publish again for a repository you already listed yourself, it opens your listing instead of only saying "already listed". Error messages scroll into view and offer an "Open My listings" button. On phones the "Published" heading is no longer hidden under the top bar after publishing.
-- The Invite page no longer squeezes the code box and the Redeem code and Skip buttons together; they have clear gaps on phones and on desktop, and a refused code shows its message below the buttons.
+- On the Invite page the code box and the Redeem code button have clear gaps on phones and on desktop, and a refused code shows its message below the button.
 
 ## [1.1.0] - 2026-12-20
 

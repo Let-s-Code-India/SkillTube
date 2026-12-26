@@ -53,3 +53,29 @@ things together:
    section 14 promises an in-app notice.
 
 Small wording fixes do not need a new version: leave `termsVersion` alone.
+
+## Invite rewards
+
+Both sides of an invite are rewarded. The rules live in the database
+(`16_invite_rewards.sql`, safe to run again) and are tuned with three settings
+in Admin, Limits and timing. A change applies at once to everyone who is part of
+an invite; nobody has to sign in again.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `invitees_per_slot` | 10 | Counted friends needed for each extra listing slot of the code owner |
+| `invite_welcome_slots` | 1 | Listing slots a person gets when they type a friend's code |
+| `invite_rank_steps` | `[3,10,25,50]` | Counted friends for the four private ranks (Connector, Builder, Ambassador, Champion) |
+
+- A friend is counted when they typed the code, have published a listing and
+  are not blocked. Deleting an account removes its invite.
+- `profiles.extra_slots` is derived (welcome slots plus friend slots). A trigger
+  rewrites it on every update, so never edit it by hand; change the settings.
+- To stop giving the welcome slot, set `invite_welcome_slots` to 0. To make
+  friend slots rare, raise `invitees_per_slot`. Lowering a limit never removes a
+  published listing; it only blocks new ones while the person is over the limit.
+- The Invite page asks the database for `invite_overview`. If that function is
+  missing (the SQL was not run yet) the page falls back to the code and the code
+  box only, so the site keeps working.
+- Fair-use rules for people are in `content/docs/invites-and-rewards.md`; the
+  Terms are not changed by this feature.

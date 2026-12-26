@@ -2,7 +2,7 @@
 
 Sign in with GitHub to publish and manage AI resources on SkillTube. AI skills are the main focus; MCP servers, datasets, databases, prompts, agents, AI tools and guides are welcome too.
 
-Last updated: 2026-11-25
+Last updated: 2026-12-26
 
 ## Who can use SkillTube
 
@@ -24,6 +24,10 @@ Your listing is a discovery card and description; the project files remain in Gi
 ## Keep your listing useful
 
 Use a specific name, explain what the resource does, choose accurate tags and make sure the repository and its licence are ready for visitors. Read the [limits and rules](/docs/limits-and-rules/) before publishing.
+
+## Get more room to publish
+
+Your publish limit starts at 25 listings. Invite developers you know and you both earn bonus slots: read [invites and rewards](/docs/invites-and-rewards/) and the [invite playbook](/docs/invite-playbook/).
 
 ## Need help?
 

@@ -101,6 +101,40 @@
 .invite-form .page-actions { gap:12px;margin:0; }
 .invite-form > div:empty { display:none; }
 .invite-form > div:not(:empty) { margin-top:12px; }
+/* Invite page: rewards for both sides, the code and link, progress and ranks. */
+.invite-page { display:grid;gap:24px;max-width:760px;min-width:0; }
+.invite-page > .card { margin:0;padding:20px; }
+.invite-page h2 { margin:0 0 8px;font-size:22px;line-height:1.25; }
+.invite-page h3 { margin:0 0 8px;font-size:18px; }
+.invite-page p { margin:0 0 12px; }
+.invite-page > .card > :last-child { margin-bottom:0; }
+.invite-win { padding:14px 20px;border:1px solid var(--link);border-radius:10px;background:var(--surface-2);font-weight:700;scroll-margin-top:128px; }
+.invite-enter > summary { cursor:pointer; }
+.invite-enter[open] > summary { margin-bottom:12px; }
+.invite-enter .invite-form { margin-top:16px; }
+.invite-rewards { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0 0; }
+.invite-reward { display:grid;gap:4px;padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--surface); }
+.invite-reward strong { font-size:24px;line-height:1.2; }
+.invite-reward span { color:var(--text-muted);font-size:14px; }
+.invite-code { margin:0 0 16px;font:500 28px/1.2 var(--font-mono);letter-spacing:.12em;overflow-wrap:anywhere; }
+.invite-page .page-actions { gap:12px;margin:0; }
+.invite-stats { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 16px; }
+.invite-stats div { padding:12px;border:1px solid var(--line);border-radius:10px;text-align:center; }
+.invite-stats strong { display:block;font-size:26px;line-height:1.2; }
+.invite-stats span { color:var(--text-muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em; }
+.invite-progress progress { display:block;width:100%;height:10px;margin:0 0 8px;accent-color:var(--link); }
+.invite-ranks { display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;padding:0;list-style:none; }
+.invite-ranks li { padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--chip-bg);font-size:14px; }
+.invite-ranks li.is-reached { border-color:var(--link);background:var(--surface-2);font-weight:700; }
+.invite-progress details { margin-top:12px; }
+.invite-banner { display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px;margin-bottom:24px;padding:16px 20px; }
+.invite-banner h2 { margin:0 0 4px;font-size:18px; }
+.invite-banner p { margin:0;color:var(--text-muted); }
+.invite-banner .page-actions { margin:0;gap:12px; }
+@media (max-width:640px) {
+  .invite-rewards { grid-template-columns:1fr; }
+  .invite-code { font-size:22px; }
+}
 .stat-grid strong {
   display: block;
   font-size: 32px;

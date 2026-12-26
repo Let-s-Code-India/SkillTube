@@ -3,13 +3,25 @@
     "slug": "getting-started",
     "title": "Getting started",
     "summary": "Sign in with GitHub to publish and manage AI resources on SkillTube. AI skills are the main focus; MCP servers, datasets, databases, prompts, agents, AI tools and guides are welcome too.",
-    "updated": "2026-11-25"
+    "updated": "2026-12-26"
   },
   {
     "slug": "limits-and-rules",
     "title": "Limits and rules",
     "summary": "SkillTube uses activity limits and cooldowns to keep publishing and community actions manageable. The app shows an error when an action is unavailable.",
-    "updated": "2026-11-25"
+    "updated": "2026-12-26"
+  },
+  {
+    "slug": "invites-and-rewards",
+    "title": "Invites and rewards",
+    "summary": "Invite developers you know to SkillTube and both of you get more room to publish. This guide explains the invite code, the rewards for you and your friend, what counts as a friend, the ranks and the fair-use rules.",
+    "updated": "2026-12-26"
+  },
+  {
+    "slug": "invite-playbook",
+    "title": "Invite playbook",
+    "summary": "A short guide to inviting developers well: who to ask, what to say, where to share and what to avoid. A good invite feels like a recommendation from a friend, and it is the fastest way to earn more listing slots.",
+    "updated": "2026-12-26"
   },
   {
     "slug": "reporting-content",

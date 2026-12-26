@@ -16,6 +16,8 @@ await import("../public/vendor/dompurify.min.js");
 const expectedSlugs = [
   "getting-started",
   "limits-and-rules",
+  "invites-and-rewards",
+  "invite-playbook",
   "reporting-content",
   "responding-to-reports",
   "removals-and-appeals",
@@ -322,7 +324,7 @@ async function buildOutputs() {
   );
   if (JSON.stringify(sourceFiles) !== JSON.stringify(expectedFiles)) {
     throw new Error(
-      "The documentation source directory must contain exactly the ten published Markdown guides.",
+      "The documentation source directory must contain exactly the twelve published Markdown guides.",
     );
   }
   const documents = [];
@@ -411,9 +413,9 @@ for (const [file, expected] of outputs) {
   }
 }
 
-if (documents.length !== 10)
+if (documents.length !== 12)
   throw new Error(
-    `Expected 10 documentation pages, found ${documents.length}.`,
+    `Expected 12 documentation pages, found ${documents.length}.`,
   );
 console.log(
   check

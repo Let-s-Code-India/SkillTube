@@ -470,12 +470,15 @@ async function renderOnce({ signedOut = false } = {}) {
   if (!state.session) {
     app.replaceChildren();
     renderBreadcrumb(route, "Sign in");
+    const invited = routeParts(route)[0] === "invite" && !signedOut;
     const h = document.createElement("h2");
-    h.textContent = signedOut ? "You are signed out" : "Sign in to SkillTube";
+    h.textContent = signedOut ? "You are signed out" : invited ? "You are invited to SkillTube" : "Sign in to SkillTube";
     const p = document.createElement("p");
     p.textContent = signedOut
       ? "Your session ended. Sign in with GitHub to continue."
-      : "Browse public listings and developers without an account.";
+      : invited
+        ? "Sign in with GitHub, then enter the invite code to get a bonus listing slot. Your friend is rewarded too."
+        : "Browse public listings and developers without an account.";
     const authError = document.createElement("div");
     const button = document.createElement("button");
     button.type = "button";
@@ -524,7 +527,7 @@ async function renderOnce({ signedOut = false } = {}) {
   const profileMenu = document.querySelector("#profile-menu");
   if (profileMenu) {
     profileMenu.replaceChildren();
-    for (const [label, href] of [["Dashboard","#/dashboard"],["My listings","#/my-skills"],["Settings","#/settings"]]) {
+    for (const [label, href] of [["Dashboard","#/dashboard"],["My listings","#/my-skills"],["Invite","#/invite"],["Settings","#/settings"]]) {
     const link = document.createElement("a");
     link.href = href;
     link.textContent = label;

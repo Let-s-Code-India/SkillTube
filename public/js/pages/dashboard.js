@@ -10,6 +10,37 @@ function el(tag, text, className) {
   return node;
 }
 
+const INVITE_BANNER_KEY = "skilltube.invite_banner";
+
+// True when this person chose "Not now" on the invite banner (a per-browser convenience only).
+function inviteBannerHidden() {
+  try { return localStorage.getItem(INVITE_BANNER_KEY) === "hidden"; } catch { return false; }
+}
+
+// A one-line reminder to enter a friend's invite code; "Not now" hides it in this browser.
+function inviteBanner() {
+  const banner = el("section",undefined,"card invite-banner");
+  const copy = el("div");
+  copy.append(el("h2","Got a friend's invite code?"));
+  copy.append(el("p","Enter it and get a bonus listing slot right away. Your friend is rewarded too."));
+  const actions = el("div",undefined,"page-actions");
+  const enter = el("a","Enter code","btn");
+  enter.href = "#/invite?enter=1";
+  const later = el("button","Not now","btn secondary");
+  later.type = "button";
+  later.addEventListener(
+    "click",
+    /* Hide the banner and remember the choice in this browser. */
+    () => {
+      try { localStorage.setItem(INVITE_BANNER_KEY, "hidden"); } catch {}
+      banner.remove();
+    },
+  );
+  actions.append(enter,later);
+  banner.append(copy,actions);
+  return banner;
+}
+
 export async function render(app) {
   const loading = el("div", undefined, "skeleton");
   loading.setAttribute("aria-label","Loading dashboard");
@@ -41,6 +72,8 @@ export async function render(app) {
     banner.append(copy);
     app.append(banner);
   }
+
+  if (account?.invite_prompt_done === false && !inviteBannerHidden()) app.append(inviteBanner());
 
   const kpis = el("section",undefined,"kpi-grid");
   const kpiValues = [];

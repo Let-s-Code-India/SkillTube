@@ -23,3 +23,8 @@ behavior:
 - Security headers, CSP reports, mixed-content redirects and cache behavior.
 - Country onboarding and profile privacy behavior.
 - Live badge jobs, weekly ranking jobs and invite-code limits.
+- Invite rewards: `invite_overview` is the only new function that signed-in
+  people may call; `invite_bonus`, `invite_recalc` and the trigger functions
+  must not be callable from the browser, and the anonymous function list must
+  not grow. `profiles.extra_slots` is always rewritten by a trigger and never
+  trusted from the client.
